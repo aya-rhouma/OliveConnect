@@ -1,0 +1,51 @@
+HELP.md
+
+# Maven / Spring Boot
+target/
+**/target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+# Maven Wrapper
+oliveconnect-backend/.mvn/wrapper/maven-wrapper.jar
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Angular / Node ###
+oliveconnect-frontend/node_modules/
+oliveconnect-frontend/dist/
+oliveconnect-frontend/.angular/
+oliveconnect-frontend/coverage/
+oliveconnect-frontend/npm-debug.log
+oliveconnect-frontend/yarn-error.log
+
+### System files ###
+.DS_Store
+Thumbs.db
+desktop.ini
