@@ -1,0 +1,32 @@
+[
+  {
+    "locationId": "SFAX-CENTRE",
+    "date": "2026-11-20T00:00:00Z",
+    "source": "NASA_POWER",
+    "t2mC": 19.4,
+    "t2mMaxC": 24.1,
+    "t2mMinC": 14.8,
+    "precipitationMm": 0,
+    "humidityPct": 61,
+    "windSpeedMs": 3.2,
+    "requestLat": 34.7406,
+    "requestLon": 10.7603,
+    "importedAt": "2026-11-21T06:00:00Z",
+    "dataOrigin": "SYNTHETIC"
+  },
+  {
+    "locationId": "AGAREB",
+    "date": "2026-11-20T00:00:00Z",
+    "source": "NASA_POWER",
+    "t2mC": 18.9,
+    "t2mMaxC": 23.7,
+    "t2mMinC": 14.1,
+    "precipitationMm": 0.4,
+    "humidityPct": 65,
+    "windSpeedMs": 2.7,
+    "requestLat": 34.744,
+    "requestLon": 10.522,
+    "importedAt": "2026-11-21T06:00:00Z",
+    "dataOrigin": "SYNTHETIC"
+  }
+]

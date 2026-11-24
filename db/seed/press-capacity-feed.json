@@ -1,0 +1,12 @@
+{
+  "feedId": "PRESS-CAPACITY-SIM",
+  "generatedAt": "2026-11-22T06:00:00Z",
+  "dataOrigin": "SYNTHETIC",
+  "items": [
+    { "pressCode": "PRESS-001", "availableCapacityKg": 11000, "status": "ACTIVE" },
+    { "pressCode": "PRESS-002", "availableCapacityKg": 8500,  "status": "ACTIVE" },
+    { "pressCode": "PRESS-003", "availableCapacityKg": 9000,  "status": "ACTIVE" },
+    { "pressCode": "PRESS-004", "availableCapacityKg": 0,     "status": "MAINTENANCE" },
+    { "pressCode": "PRESS-999", "availableCapacityKg": 5000,  "status": "ACTIVE" }
+  ]
+}
