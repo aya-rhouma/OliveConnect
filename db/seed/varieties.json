@@ -1,0 +1,190 @@
+[
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000001"
+    },
+    "code": "VAR-001",
+    "name": "Chemlali",
+    "usage": "OIL",
+    "oilContentPercent": {
+      "min": 18.0,
+      "max": 24.0
+    },
+    "harvestPeriod": {
+      "startMonth": 11,
+      "endMonth": 1
+    },
+    "description": "Variété dominante du Centre et du Sud tunisien.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000002"
+    },
+    "code": "VAR-002",
+    "name": "Chetoui",
+    "usage": "OIL",
+    "oilContentPercent": {
+      "min": 20.0,
+      "max": 27.0
+    },
+    "harvestPeriod": {
+      "startMonth": 10,
+      "endMonth": 12
+    },
+    "description": "Variété principale du Nord tunisien.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000003"
+    },
+    "code": "VAR-003",
+    "name": "Oueslati",
+    "usage": "DUAL",
+    "oilContentPercent": {
+      "min": 17.0,
+      "max": 22.0
+    },
+    "harvestPeriod": {
+      "startMonth": 11,
+      "endMonth": 1
+    },
+    "description": "Variété de la région de Kairouan, double usage.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000004"
+    },
+    "code": "VAR-004",
+    "name": "Zalmati",
+    "usage": "OIL",
+    "oilContentPercent": {
+      "min": 18.0,
+      "max": 23.0
+    },
+    "harvestPeriod": {
+      "startMonth": 11,
+      "endMonth": 1
+    },
+    "description": "Variété du Centre et du Sud, rustique.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000005"
+    },
+    "code": "VAR-005",
+    "name": "Chemchali",
+    "usage": "OIL",
+    "oilContentPercent": {
+      "min": 16.0,
+      "max": 22.0
+    },
+    "harvestPeriod": {
+      "startMonth": 11,
+      "endMonth": 1
+    },
+    "description": "Variété du Sahel.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000006"
+    },
+    "code": "VAR-006",
+    "name": "Zarrazi",
+    "usage": "OIL",
+    "oilContentPercent": {
+      "min": 16.0,
+      "max": 21.0
+    },
+    "harvestPeriod": {
+      "startMonth": 11,
+      "endMonth": 1
+    },
+    "description": "Variété du Sud tunisien.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000007"
+    },
+    "code": "VAR-007",
+    "name": "Koroneiki",
+    "usage": "OIL",
+    "oilContentPercent": {
+      "min": 20.0,
+      "max": 28.0
+    },
+    "harvestPeriod": {
+      "startMonth": 10,
+      "endMonth": 12
+    },
+    "description": "Variété d'origine grecque, introduite en plantation intensive.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1d000000000000000008"
+    },
+    "code": "VAR-008",
+    "name": "Meski",
+    "usage": "TABLE",
+    "harvestPeriod": {
+      "startMonth": 10,
+      "endMonth": 12
+    },
+    "description": "Variété de table.",
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  }
+]

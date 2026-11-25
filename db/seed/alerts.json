@@ -1,0 +1,629 @@
+[
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000001"
+    },
+    "code": "ALRT-001",
+    "farmerId": {
+      "$oid": "665f1b000000000000000001"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000001"
+    },
+    "type": "PEST_DISEASE",
+    "severity": "HIGH",
+    "status": "ACKNOWLEDGED",
+    "description": "Présence de mouche de l'olive sur la parcelle P1.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7611,
+        34.7399
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000002"
+    },
+    "handledBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-24T07:30:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000002"
+        },
+        "comment": "Signalement initial"
+      },
+      {
+        "status": "ACKNOWLEDGED",
+        "at": {
+          "$date": "2026-11-24T09:10:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-24T07:30:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-24T09:10:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000002"
+    },
+    "code": "ALRT-002",
+    "farmerId": {
+      "$oid": "665f1b000000000000000001"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000011"
+    },
+    "type": "DROUGHT",
+    "severity": "MEDIUM",
+    "status": "OPEN",
+    "description": "Stress hydrique visible sur les jeunes plantations.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7772,
+        34.7653
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000002"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-14T02:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000002"
+        },
+        "comment": "Signalement initial"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-14T02:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-14T02:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000003"
+    },
+    "code": "ALRT-003",
+    "farmerId": {
+      "$oid": "665f1b000000000000000002"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000002"
+    },
+    "type": "FIRE",
+    "severity": "CRITICAL",
+    "status": "IN_PROGRESS",
+    "description": "Début d'incendie en bordure du verger, vent fort.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7586,
+        34.7997
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000007"
+    },
+    "handledBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-16T05:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000007"
+        },
+        "comment": "Signalement initial"
+      },
+      {
+        "status": "ACKNOWLEDGED",
+        "at": {
+          "$date": "2026-11-16T06:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      },
+      {
+        "status": "IN_PROGRESS",
+        "at": {
+          "$date": "2026-11-16T08:20:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-16T05:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-16T08:20:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000004"
+    },
+    "code": "ALRT-004",
+    "farmerId": {
+      "$oid": "665f1b000000000000000003"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000003"
+    },
+    "type": "THEFT",
+    "severity": "MEDIUM",
+    "status": "RESOLVED",
+    "description": "Vol de filets de récolte signalé dans le local.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7657,
+        34.8028
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "handledBy": {
+      "$oid": "665f1a000000000000000004"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-22T06:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        },
+        "comment": "Signalement initial"
+      },
+      {
+        "status": "ACKNOWLEDGED",
+        "at": {
+          "$date": "2026-11-22T07:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000004"
+        }
+      },
+      {
+        "status": "IN_PROGRESS",
+        "at": {
+          "$date": "2026-11-22T09:20:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000004"
+        }
+      },
+      {
+        "status": "RESOLVED",
+        "at": {
+          "$date": "2026-11-22T11:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000004"
+        },
+        "comment": "Traité sur le terrain"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-22T06:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-22T11:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000005"
+    },
+    "code": "ALRT-005",
+    "farmerId": {
+      "$oid": "665f1b000000000000000004"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000004"
+    },
+    "type": "EQUIPMENT",
+    "severity": "LOW",
+    "status": "CLOSED",
+    "description": "Vibrateur en panne, remplacement demandé.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.4988,
+        34.7331
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "handledBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-18T06:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        },
+        "comment": "Signalement initial"
+      },
+      {
+        "status": "ACKNOWLEDGED",
+        "at": {
+          "$date": "2026-11-18T07:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      },
+      {
+        "status": "IN_PROGRESS",
+        "at": {
+          "$date": "2026-11-18T09:20:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      },
+      {
+        "status": "RESOLVED",
+        "at": {
+          "$date": "2026-11-18T11:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        },
+        "comment": "Traité sur le terrain"
+      },
+      {
+        "status": "CLOSED",
+        "at": {
+          "$date": "2026-11-18T12:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-18T06:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-18T12:40:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000006"
+    },
+    "code": "ALRT-006",
+    "farmerId": {
+      "$oid": "665f1b000000000000000005"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000005"
+    },
+    "type": "PEST_DISEASE",
+    "severity": "MEDIUM",
+    "status": "OPEN",
+    "description": "Taches suspectes sur les feuilles (œil de paon probable).",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.896,
+        35.0286
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-17T05:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        },
+        "comment": "Signalement initial"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-17T05:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-17T05:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000007"
+    },
+    "code": "ALRT-007",
+    "farmerId": {
+      "$oid": "665f1b000000000000000002"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000012"
+    },
+    "type": "DROUGHT",
+    "severity": "HIGH",
+    "status": "ACKNOWLEDGED",
+    "description": "Puits presque à sec, irrigation d'appoint impossible.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7882,
+        34.7709
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000007"
+    },
+    "handledBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-20T02:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000007"
+        },
+        "comment": "Signalement initial"
+      },
+      {
+        "status": "ACKNOWLEDGED",
+        "at": {
+          "$date": "2026-11-20T03:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-20T02:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-20T03:40:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000008"
+    },
+    "code": "ALRT-008",
+    "farmerId": {
+      "$oid": "665f1b000000000000000006"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000006"
+    },
+    "type": "OTHER",
+    "severity": "LOW",
+    "status": "CLOSED",
+    "description": "Accès au verger obstrué par un éboulement de piste.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7348,
+        35.0226
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "handledBy": {
+      "$oid": "665f1a000000000000000004"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-24T08:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        },
+        "comment": "Signalement initial"
+      },
+      {
+        "status": "ACKNOWLEDGED",
+        "at": {
+          "$date": "2026-11-24T09:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000004"
+        }
+      },
+      {
+        "status": "IN_PROGRESS",
+        "at": {
+          "$date": "2026-11-24T11:20:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000004"
+        }
+      },
+      {
+        "status": "RESOLVED",
+        "at": {
+          "$date": "2026-11-24T13:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000004"
+        },
+        "comment": "Traité sur le terrain"
+      },
+      {
+        "status": "CLOSED",
+        "at": {
+          "$date": "2026-11-24T14:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000004"
+        }
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-24T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-24T14:40:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000009"
+    },
+    "code": "ALRT-009",
+    "farmerId": {
+      "$oid": "665f1b000000000000000007"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000007"
+    },
+    "type": "EQUIPMENT",
+    "severity": "MEDIUM",
+    "status": "IN_PROGRESS",
+    "description": "Citerne de transport endommagée.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.4194,
+        34.7059
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "handledBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-18T04:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        },
+        "comment": "Signalement initial"
+      },
+      {
+        "status": "ACKNOWLEDGED",
+        "at": {
+          "$date": "2026-11-18T05:40:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      },
+      {
+        "status": "IN_PROGRESS",
+        "at": {
+          "$date": "2026-11-18T07:20:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        }
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-18T04:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-18T07:20:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1e000000000000000010"
+    },
+    "code": "ALRT-010",
+    "farmerId": {
+      "$oid": "665f1b000000000000000005"
+    },
+    "orchardId": {
+      "$oid": "665f1c000000000000000015"
+    },
+    "type": "PEST_DISEASE",
+    "severity": "HIGH",
+    "status": "OPEN",
+    "description": "Attaque de cochenille noire sur plusieurs arbres.",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.8911,
+        35.0182
+      ]
+    },
+    "createdBy": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "statusHistory": [
+      {
+        "status": "OPEN",
+        "at": {
+          "$date": "2026-11-14T07:00:00Z"
+        },
+        "by": {
+          "$oid": "665f1a000000000000000003"
+        },
+        "comment": "Signalement initial"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-14T07:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-14T07:00:00Z"
+    }
+  }
+]

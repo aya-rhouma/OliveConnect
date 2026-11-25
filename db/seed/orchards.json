@@ -1,0 +1,1018 @@
+[
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000001"
+    },
+    "code": "ORCH-001",
+    "farmerId": {
+      "$oid": "665f1b000000000000000001"
+    },
+    "name": "Verger El Ain",
+    "delegation": "Sfax Sud",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7603,
+        34.7406
+      ]
+    },
+    "totalAreaHa": 4.5,
+    "treeCount": 450,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 2.5,
+        "treeCount": 250,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 1998,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 2.0,
+        "treeCount": 200,
+        "varietyId": {
+          "$oid": "665f1d000000000000000002"
+        },
+        "plantationYear": 2008,
+        "irrigation": "IRRIGATED"
+      }
+    ],
+    "maturityLevel": 3,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000002"
+    },
+    "code": "ORCH-002",
+    "farmerId": {
+      "$oid": "665f1b000000000000000002"
+    },
+    "name": "Verger Sakiet Ezzit 02",
+    "delegation": "Sakiet Ezzit",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7571,
+        34.8002
+      ]
+    },
+    "totalAreaHa": 1.5,
+    "treeCount": 150,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000007"
+        },
+        "plantationYear": 2014,
+        "irrigation": "IRRIGATED"
+      }
+    ],
+    "maturityLevel": 4,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000003"
+    },
+    "code": "ORCH-003",
+    "farmerId": {
+      "$oid": "665f1b000000000000000003"
+    },
+    "name": "Verger Sakiet Eddaïer 03",
+    "delegation": "Sakiet Eddaïer",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.767,
+        34.8029
+      ]
+    },
+    "totalAreaHa": 5.0,
+    "treeCount": 500,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 1975,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 1981,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P3",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000005"
+        },
+        "plantationYear": 2018,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 6,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000004"
+    },
+    "code": "ORCH-004",
+    "farmerId": {
+      "$oid": "665f1b000000000000000004"
+    },
+    "name": "Verger Agareb 04",
+    "delegation": "Agareb",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.4989,
+        34.7338
+      ]
+    },
+    "totalAreaHa": 3.0,
+    "treeCount": 300,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 2.0,
+        "treeCount": 200,
+        "varietyId": {
+          "$oid": "665f1d000000000000000005"
+        },
+        "plantationYear": 2007,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000004"
+        },
+        "plantationYear": 1980,
+        "irrigation": "IRRIGATED"
+      }
+    ],
+    "maturityLevel": 5,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000005"
+    },
+    "code": "ORCH-005",
+    "farmerId": {
+      "$oid": "665f1b000000000000000005"
+    },
+    "name": "Verger Jebiniana 05",
+    "delegation": "Jebiniana",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.8975,
+        35.0274
+      ]
+    },
+    "totalAreaHa": 3.5,
+    "treeCount": 350,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000006"
+        },
+        "plantationYear": 1998,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 2.5,
+        "treeCount": 250,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2000,
+        "irrigation": "IRRIGATED"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000006"
+    },
+    "code": "ORCH-006",
+    "farmerId": {
+      "$oid": "665f1b000000000000000006"
+    },
+    "name": "Verger El Hencha 06",
+    "delegation": "El Hencha",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7333,
+        35.022
+      ]
+    },
+    "totalAreaHa": 8.5,
+    "treeCount": 850,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000005"
+        },
+        "plantationYear": 2013,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 2.5,
+        "treeCount": 250,
+        "varietyId": {
+          "$oid": "665f1d000000000000000007"
+        },
+        "plantationYear": 1991,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P3",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000007"
+        },
+        "plantationYear": 2005,
+        "irrigation": "IRRIGATED"
+      }
+    ],
+    "maturityLevel": 5,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000007"
+    },
+    "code": "ORCH-007",
+    "farmerId": {
+      "$oid": "665f1b000000000000000007"
+    },
+    "name": "Verger Menzel Chaker 07",
+    "delegation": "Menzel Chaker",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.4183,
+        34.7045
+      ]
+    },
+    "totalAreaHa": 2.0,
+    "treeCount": 200,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000008"
+        },
+        "plantationYear": 2008,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000004"
+        },
+        "plantationYear": 2002,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 2,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000008"
+    },
+    "code": "ORCH-008",
+    "farmerId": {
+      "$oid": "665f1b000000000000000008"
+    },
+    "name": "Verger Thyna 08",
+    "delegation": "Thyna",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.6989,
+        34.6637
+      ]
+    },
+    "totalAreaHa": 4.0,
+    "treeCount": 400,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000004"
+        },
+        "plantationYear": 2018,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 6,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000009"
+    },
+    "code": "ORCH-009",
+    "farmerId": {
+      "$oid": "665f1b000000000000000009"
+    },
+    "name": "Verger Mahrès 09",
+    "delegation": "Mahrès",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.5258,
+        34.5492
+      ]
+    },
+    "totalAreaHa": 7.0,
+    "treeCount": 700,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 1994,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000002"
+        },
+        "plantationYear": 2005,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 4,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000010"
+    },
+    "code": "ORCH-010",
+    "farmerId": {
+      "$oid": "665f1b000000000000000010"
+    },
+    "name": "Verger Skhira 10",
+    "delegation": "Skhira",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.0522,
+        34.3199
+      ]
+    },
+    "totalAreaHa": 1.0,
+    "treeCount": 100,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2013,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000011"
+    },
+    "code": "ORCH-011",
+    "farmerId": {
+      "$oid": "665f1b000000000000000001"
+    },
+    "name": "Verger Sfax Sud 11",
+    "delegation": "Sfax Sud",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7785,
+        34.7662
+      ]
+    },
+    "totalAreaHa": 4.5,
+    "treeCount": 450,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2006,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000004"
+        },
+        "plantationYear": 2006,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 5,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000012"
+    },
+    "code": "ORCH-012",
+    "farmerId": {
+      "$oid": "665f1b000000000000000002"
+    },
+    "name": "Verger Sakiet Ezzit 12",
+    "delegation": "Sakiet Ezzit",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7898,
+        34.772
+      ]
+    },
+    "totalAreaHa": 6.0,
+    "treeCount": 600,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 2.0,
+        "treeCount": 200,
+        "varietyId": {
+          "$oid": "665f1d000000000000000002"
+        },
+        "plantationYear": 1981,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000004"
+        },
+        "plantationYear": 2007,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 4,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000013"
+    },
+    "code": "ORCH-013",
+    "farmerId": {
+      "$oid": "665f1b000000000000000003"
+    },
+    "name": "Verger Sakiet Eddaïer 13",
+    "delegation": "Sakiet Eddaïer",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7753,
+        34.781
+      ]
+    },
+    "totalAreaHa": 7.5,
+    "treeCount": 750,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000002"
+        },
+        "plantationYear": 1979,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 2.0,
+        "treeCount": 200,
+        "varietyId": {
+          "$oid": "665f1d000000000000000007"
+        },
+        "plantationYear": 1998,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P3",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000004"
+        },
+        "plantationYear": 2001,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 4,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000014"
+    },
+    "code": "ORCH-014",
+    "farmerId": {
+      "$oid": "665f1b000000000000000004"
+    },
+    "name": "Verger Agareb 14",
+    "delegation": "Agareb",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.535,
+        34.7155
+      ]
+    },
+    "totalAreaHa": 7.5,
+    "treeCount": 750,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000002"
+        },
+        "plantationYear": 1980,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2014,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P3",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000008"
+        },
+        "plantationYear": 2017,
+        "irrigation": "IRRIGATED"
+      }
+    ],
+    "maturityLevel": 3,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000015"
+    },
+    "code": "ORCH-015",
+    "farmerId": {
+      "$oid": "665f1b000000000000000005"
+    },
+    "name": "Verger Jebiniana 15",
+    "delegation": "Jebiniana",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.8893,
+        35.0188
+      ]
+    },
+    "totalAreaHa": 9.5,
+    "treeCount": 950,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000004"
+        },
+        "plantationYear": 1983,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000002"
+        },
+        "plantationYear": 1983,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P3",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000002"
+        },
+        "plantationYear": 1980,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000016"
+    },
+    "code": "ORCH-016",
+    "farmerId": {
+      "$oid": "665f1b000000000000000006"
+    },
+    "name": "Verger El Hencha 16",
+    "delegation": "El Hencha",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7401,
+        35.0261
+      ]
+    },
+    "totalAreaHa": 4.5,
+    "treeCount": 450,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 1984,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 1981,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 1,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000017"
+    },
+    "code": "ORCH-017",
+    "farmerId": {
+      "$oid": "665f1b000000000000000007"
+    },
+    "name": "Verger Menzel Chaker 17",
+    "delegation": "Menzel Chaker",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.3731,
+        34.6908
+      ]
+    },
+    "totalAreaHa": 5.0,
+    "treeCount": 500,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2005,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 1995,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 4,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000018"
+    },
+    "code": "ORCH-018",
+    "farmerId": {
+      "$oid": "665f1b000000000000000008"
+    },
+    "name": "Verger Thyna 18",
+    "delegation": "Thyna",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.7269,
+        34.6843
+      ]
+    },
+    "totalAreaHa": 4.5,
+    "treeCount": 450,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000003"
+        },
+        "plantationYear": 1988,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2013,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 6,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000019"
+    },
+    "code": "ORCH-019",
+    "farmerId": {
+      "$oid": "665f1b000000000000000009"
+    },
+    "name": "Verger Mahrès 19",
+    "delegation": "Mahrès",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.5127,
+        34.5228
+      ]
+    },
+    "totalAreaHa": 1.5,
+    "treeCount": 150,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 1.5,
+        "treeCount": 150,
+        "varietyId": {
+          "$oid": "665f1d000000000000000003"
+        },
+        "plantationYear": 1986,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "maturityLevel": 6,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1c000000000000000020"
+    },
+    "code": "ORCH-020",
+    "farmerId": {
+      "$oid": "665f1b000000000000000010"
+    },
+    "name": "Verger Skhira 20",
+    "delegation": "Skhira",
+    "location": {
+      "type": "Point",
+      "coordinates": [
+        10.0727,
+        34.3203
+      ]
+    },
+    "totalAreaHa": 8.0,
+    "treeCount": 800,
+    "parcels": [
+      {
+        "parcelCode": "P1",
+        "areaHa": 4.0,
+        "treeCount": 400,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2020,
+        "irrigation": "IRRIGATED"
+      },
+      {
+        "parcelCode": "P2",
+        "areaHa": 1.0,
+        "treeCount": 100,
+        "varietyId": {
+          "$oid": "665f1d000000000000000001"
+        },
+        "plantationYear": 2008,
+        "irrigation": "RAINFED"
+      },
+      {
+        "parcelCode": "P3",
+        "areaHa": 3.0,
+        "treeCount": 300,
+        "varietyId": {
+          "$oid": "665f1d000000000000000007"
+        },
+        "plantationYear": 1983,
+        "irrigation": "RAINFED"
+      }
+    ],
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  }
+]
