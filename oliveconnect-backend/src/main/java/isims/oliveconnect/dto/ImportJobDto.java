@@ -11,6 +11,7 @@ import java.util.List;
 
 /** État et résultat d'un traitement d'import. */
 public record ImportJobDto(
+        String id,
         @NotBlank String source,
         @NotNull Instant startedAt,
         Instant finishedAt,
