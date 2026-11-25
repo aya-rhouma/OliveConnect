@@ -1,0 +1,28 @@
+[
+  { "code": "TOUR-001", "date": "2026-11-05T00:00:00Z", "status": "COMPLETED", "pressCode": "PRESS-001",
+    "resourceCodes": ["RES-001", "RES-002", "RES-005", "RES-007"],
+    "startedAt": "2026-11-05T07:30:00Z", "completedAt": "2026-11-05T12:00:00Z",
+    "stops": [
+      { "order": 1, "requestCode": "REQ-001", "plannedAt": "2026-11-05T08:00:00Z", "status": "DONE", "collectedQuantityKg": 1000 },
+      { "order": 2, "requestCode": "REQ-002", "plannedAt": "2026-11-05T10:00:00Z", "status": "DONE", "collectedQuantityKg": 1800 }
+    ] },
+  { "code": "TOUR-002", "date": "2026-11-09T00:00:00Z", "status": "COMPLETED", "pressCode": "PRESS-002",
+    "resourceCodes": ["RES-002", "RES-003", "RES-005", "RES-008"],
+    "startedAt": "2026-11-09T07:00:00Z", "completedAt": "2026-11-09T15:00:00Z",
+    "stops": [
+      { "order": 1, "requestCode": "REQ-003", "plannedAt": "2026-11-09T07:30:00Z", "status": "DONE", "collectedQuantityKg": 1520 },
+      { "order": 2, "requestCode": "REQ-004", "plannedAt": "2026-11-09T12:00:00Z", "status": "DONE", "collectedQuantityKg": 750 }
+    ] },
+  { "code": "TOUR-003", "date": "2026-11-14T00:00:00Z", "status": "COMPLETED", "pressCode": "PRESS-003",
+    "resourceCodes": ["RES-001", "RES-003", "RES-005", "RES-009"],
+    "startedAt": "2026-11-14T07:00:00Z", "completedAt": "2026-11-14T14:00:00Z",
+    "stops": [
+      { "order": 1, "requestCode": "REQ-005", "plannedAt": "2026-11-14T07:30:00Z", "status": "DONE", "collectedQuantityKg": 2750 },
+      { "order": 2, "requestCode": "REQ-006", "plannedAt": "2026-11-14T11:30:00Z", "status": "DONE", "collectedQuantityKg": 1150 }
+    ] },
+  { "code": "TOUR-004", "date": "2026-11-27T00:00:00Z", "status": "PLANNED", "pressCode": "PRESS-001",
+    "resourceCodes": ["RES-001", "RES-002", "RES-005", "RES-008"],
+    "stops": [
+      { "order": 1, "requestCode": "REQ-007", "plannedAt": "2026-11-27T08:00:00Z", "status": "PENDING" }
+    ] }
+]

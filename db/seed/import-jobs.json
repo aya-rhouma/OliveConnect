@@ -1,0 +1,28 @@
+[
+  {
+    "source": "NASA_POWER",
+    "startedAt": "2026-11-21T06:00:00Z",
+    "finishedAt": "2026-11-21T06:00:12Z",
+    "status": "SUCCESS",
+    "readCount": 2,
+    "insertedCount": 2,
+    "updatedCount": 0,
+    "rejectedCount": 0,
+    "errors": [],
+    "triggeredBy": "demo-seed",
+    "dataOrigin": "SYNTHETIC"
+  },
+  {
+    "source": "INS",
+    "startedAt": "2026-11-21T06:15:00Z",
+    "finishedAt": "2026-11-21T06:15:08Z",
+    "status": "SUCCESS",
+    "readCount": 2,
+    "insertedCount": 2,
+    "updatedCount": 0,
+    "rejectedCount": 0,
+    "errors": [],
+    "triggeredBy": "demo-seed",
+    "dataOrigin": "SYNTHETIC"
+  }
+]

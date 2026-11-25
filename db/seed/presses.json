@@ -1,0 +1,31 @@
+[
+  { "code": "PRESS-001", "name": "Pressoir Coopérative Sfax Centre",
+    "location": { "type": "Point", "coordinates": [10.7603, 34.7406] },
+    "capacityKg": 20000, "availableCapacityKg": 12000, "status": "ACTIVE",
+    "openingHours": { "openAt": "07:00", "closeAt": "18:00" },
+    "updatedAt": "2026-11-20T08:00:00Z", "dataOrigin": "SYNTHETIC" },
+
+  { "code": "PRESS-002", "name": "Pressoir El Amra",
+    "location": { "type": "Point", "coordinates": [10.70, 34.95] },
+    "capacityKg": 15000, "availableCapacityKg": 9000, "status": "ACTIVE",
+    "openingHours": { "openAt": "06:30", "closeAt": "20:00" },
+    "updatedAt": "2026-11-20T08:00:00Z", "dataOrigin": "SYNTHETIC" },
+
+  { "code": "PRESS-003", "name": "Pressoir Agareb",
+    "location": { "type": "Point", "coordinates": [10.52, 34.74] },
+    "capacityKg": 10000, "availableCapacityKg": 10000, "status": "ACTIVE",
+    "openingHours": { "openAt": "07:00", "closeAt": "17:00" },
+    "updatedAt": "2026-11-20T08:00:00Z", "dataOrigin": "SYNTHETIC" },
+
+  { "code": "PRESS-004", "name": "Pressoir Mahrès",
+    "location": { "type": "Point", "coordinates": [10.50, 34.52] },
+    "capacityKg": 12000, "availableCapacityKg": 0, "status": "MAINTENANCE",
+    "openingHours": { "openAt": "07:00", "closeAt": "17:00" },
+    "updatedAt": "2026-11-18T08:00:00Z", "dataOrigin": "SYNTHETIC" },
+
+  { "code": "PRESS-005", "name": "Pressoir Jebiniana",
+    "location": { "type": "Point", "coordinates": [10.90, 35.03] },
+    "capacityKg": 8000, "availableCapacityKg": 8000, "status": "INACTIVE",
+    "openingHours": { "openAt": "08:00", "closeAt": "16:00" },
+    "updatedAt": "2026-11-10T08:00:00Z", "dataOrigin": "SYNTHETIC" }
+]

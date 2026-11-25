@@ -1,0 +1,18 @@
+[
+  { "code": "WEIGH-0001", "tourCode": "TOUR-001", "orchardCode": "ORCH-001", "pressCode": "PRESS-001",
+    "grossWeightKg": 1250, "tareKg": 250, "quality": "A", "receivedAt": "2026-11-05T09:30:00Z", "dataOrigin": "SYNTHETIC" },
+  { "code": "WEIGH-0002", "tourCode": "TOUR-001", "orchardCode": "ORCH-002", "pressCode": "PRESS-001",
+    "grossWeightKg": 2100, "tareKg": 300, "quality": "B", "receivedAt": "2026-11-05T11:10:00Z", "dataOrigin": "SYNTHETIC" },
+  { "code": "WEIGH-0003", "tourCode": "TOUR-002", "orchardCode": "ORCH-001", "pressCode": "PRESS-002",
+    "grossWeightKg": 1800, "tareKg": 280, "quality": "A", "receivedAt": "2026-11-09T10:00:00Z", "dataOrigin": "SYNTHETIC" },
+  { "code": "WEIGH-0004", "tourCode": "TOUR-002", "orchardCode": "ORCH-003", "pressCode": "PRESS-002",
+    "grossWeightKg": 950,  "tareKg": 200, "quality": "C", "receivedAt": "2026-11-09T14:20:00Z", "dataOrigin": "SYNTHETIC" },
+  { "code": "WEIGH-0005", "tourCode": "TOUR-003", "orchardCode": "ORCH-002", "pressCode": "PRESS-003",
+    "grossWeightKg": 3200, "tareKg": 450, "quality": "A", "receivedAt": "2026-11-14T08:45:00Z", "dataOrigin": "SYNTHETIC" },
+  { "code": "WEIGH-0006", "tourCode": "TOUR-003", "orchardCode": "ORCH-003", "pressCode": "PRESS-003",
+    "grossWeightKg": 1400, "tareKg": 250, "quality": "B", "receivedAt": "2026-11-14T13:00:00Z", "dataOrigin": "SYNTHETIC" },
+  { "code": "WEIGH-0007", "tourCode": "TOUR-001", "orchardCode": "ORCH-001", "pressCode": "PRESS-001",
+    "grossWeightKg": 2600, "tareKg": 350, "quality": "A", "receivedAt": "2026-11-18T09:15:00Z", "dataOrigin": "SYNTHETIC" },
+  { "code": "WEIGH-0008", "tourCode": "TOUR-002", "orchardCode": "ORCH-002", "pressCode": "PRESS-002",
+    "grossWeightKg": 1750, "tareKg": 260, "quality": "B", "receivedAt": "2026-11-21T10:40:00Z", "dataOrigin": "SYNTHETIC" }
+]

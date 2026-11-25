@@ -1,0 +1,30 @@
+{
+  "feedId": "RESOURCES-SIM-2026-11",
+  "generatedAt": "2026-11-01T07:00:00Z",
+  "dataOrigin": "SYNTHETIC",
+  "resources": [
+    { "code": "RES-001", "type": "WORKER",  "name": "Ouvrier démo 01", "status": "AVAILABLE", "phone": "+216 20 000 001" },
+    { "code": "RES-002", "type": "WORKER",  "name": "Ouvrier démo 02", "status": "AVAILABLE", "phone": "+216 20 000 002" },
+    { "code": "RES-003", "type": "WORKER",  "name": "Ouvrier démo 03", "status": "AVAILABLE", "phone": "+216 20 000 003" },
+    { "code": "RES-004", "type": "WORKER",  "name": "Ouvrier démo 04", "status": "UNAVAILABLE", "notes": "Congé jusqu'au 30/11" },
+    { "code": "RES-005", "type": "TRACTOR", "name": "Tracteur T-01", "status": "AVAILABLE" },
+    { "code": "RES-006", "type": "TRACTOR", "name": "Tracteur T-02", "status": "MAINTENANCE", "notes": "Révision moteur" },
+    { "code": "RES-007", "type": "TRAILER", "name": "Benne B-01", "status": "AVAILABLE", "capacityKg": 2000 },
+    { "code": "RES-008", "type": "TRAILER", "name": "Benne B-02", "status": "AVAILABLE", "capacityKg": 3000 },
+    { "code": "RES-009", "type": "TRAILER", "name": "Benne B-03", "status": "AVAILABLE", "capacityKg": 3500 }
+  ],
+  "supplies": [
+    { "code": "SUP-001", "item": "NET", "label": "Filets de récolte 10 x 5 m", "unit": "pièce",
+      "quantityInStock": 42, "minimumStock": 20,
+      "movements": [
+        { "type": "IN",  "quantity": 50, "at": "2026-10-28T09:00:00Z", "supplier": "Fournisseur démo A" },
+        { "type": "OUT", "quantity": 8,  "at": "2026-11-05T07:30:00Z", "tourCode": "TOUR-001" }
+      ] },
+    { "code": "SUP-002", "item": "VIBRATOR", "label": "Vibreur électrique portatif", "unit": "pièce",
+      "quantityInStock": 3, "minimumStock": 4,
+      "movements": [
+        { "type": "IN",  "quantity": 6, "at": "2026-10-20T10:00:00Z", "supplier": "Fournisseur démo B" },
+        { "type": "OUT", "quantity": 3, "at": "2026-11-14T07:00:00Z", "tourCode": "TOUR-003" }
+      ] }
+  ]
+}
