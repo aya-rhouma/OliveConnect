@@ -12,7 +12,8 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/imports/**", "/api/notifications/**", "/api/resources/**"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/imports/**", "/api/notifications/**", "/api/resources/**",
+                        "/api/harvest-requests/**"))
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .build();

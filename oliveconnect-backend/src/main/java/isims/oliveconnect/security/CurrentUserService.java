@@ -22,11 +22,16 @@ public class CurrentUserService {
 
     /** @throws ResponseStatusException 401 si personne n'est connecté ou si le compte est inconnu/désactivé */
     public String requireUserId() {
+        return requireUser().id();
+    }
+
+    /** Utilisateur connecté avec son rôle et, pour un agriculteur, son farmerId. */
+    public AppUser requireUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentification requise");
         }
-        return users.findUserIdByEmail(auth.getName())
+        return users.findActiveUserByEmail(auth.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                         "Aucun compte actif pour " + auth.getName()));
     }

@@ -163,7 +163,7 @@ ensure("notifications", {
         required: ["userId", "type", "title", "message", "read", "createdAt"],
         properties: {
             userId: { bsonType: "objectId" },
-            type: { enum: ["REQUEST_STATUS_CHANGED", "TOUR_ASSIGNED", "ALERT_CREATED", "SUPPLY_LOW"] },
+            type: { enum: ["REQUEST_DECLARED", "REQUEST_STATUS_CHANGED", "TOUR_ASSIGNED", "ALERT_CREATED", "SUPPLY_LOW"] },
             title: { bsonType: "string", minLength: 1, maxLength: 120 },
             message: { bsonType: "string", minLength: 1, maxLength: 1000 },
             entityType: { bsonType: "string" },
