@@ -104,7 +104,7 @@ function loadNotifications() {
             continue;
         }
         const doc = clean({ userId: user._id, type: n.type, title: n.title, message: n.message,
-            entityType: n.entityType, entityId: req._id, read: n.read, createdAt: d(n.createdAt),
+            entityType: n.entityType, entityId: req._id, entityCode: n.entityCode, read: n.read, createdAt: d(n.createdAt),
             readAt: n.readAt ? d(n.readAt) : null, dataOrigin: "SYNTHETIC" });
         dbo.notifications.replaceOne({ userId: doc.userId, type: doc.type, entityId: doc.entityId, createdAt: doc.createdAt },
             doc, { upsert: true });
