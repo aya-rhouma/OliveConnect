@@ -30,6 +30,7 @@ public class AgricultureStatisticImportService {
     private static final List<String> REQUIRED_COLUMNS = List.of(
             "territory", "territoryLevel", "indicator", "year", "value", "unit",
             "source", "sourceDataset", "dataOrigin");
+    private static final String OPEN_DATA_SOURCE = "OPEN_DATA_TN";
     private static final int MAX_ERRORS = 50;
 
     private final ImportJobRepository jobRepository;
@@ -45,7 +46,25 @@ public class AgricultureStatisticImportService {
     }
 
     public ImportJobDto importCsv(MultipartFile file, String triggeredBy) {
-        ImportJob job = new ImportJob(null, SOURCE, Instant.now(), null, ImportStatus.RUNNING,
+        return importCsv(file, triggeredBy, null, null, null);
+    }
+
+    /** Imports a portal CSV after translating its source column names to the common model. */
+    public ImportJobDto importOpenDataCsv(MultipartFile file, String dataset, Map<String, String> columnMapping,
+                                          String unit, String triggeredBy) {
+        if (dataset == null || dataset.isBlank()) throw new IllegalArgumentException("Le nom du jeu de données est obligatoire.");
+        if (columnMapping == null || columnMapping.isEmpty()) throw new IllegalArgumentException("Le mapping des colonnes est obligatoire.");
+        Map<String, String> mapping = new HashMap<>(columnMapping);
+        mapping.put("source", "__source");
+        mapping.put("sourceDataset", "__dataset");
+        mapping.put("dataOrigin", "__origin");
+        if (unit != null && !unit.isBlank()) mapping.put("unit", "__unit");
+        return importCsv(file, triggeredBy, mapping, dataset, unit);
+    }
+
+    private ImportJobDto importCsv(MultipartFile file, String triggeredBy, Map<String, String> mapping,
+                                   String dataset, String unit) {
+        ImportJob job = new ImportJob(null, mapping == null ? SOURCE : OPEN_DATA_SOURCE, Instant.now(), null, ImportStatus.RUNNING,
                 0, 0, 0, 0, new ArrayList<>(), triggeredBy);
         job = jobRepository.save(job);
         try {
@@ -63,6 +82,19 @@ public class AgricultureStatisticImportService {
                 if (!headers.isEmpty()) headers.set(0, headers.get(0).replace("\uFEFF", ""));
                 Map<String, Integer> columns = new HashMap<>();
                 for (int i = 0; i < headers.size(); i++) columns.put(headers.get(i).trim(), i);
+                if (mapping != null) {
+                    Map<String, Integer> sourceColumns = new HashMap<>(columns);
+                    columns.clear();
+                    mapping.forEach((canonical, sourceHeader) -> {
+                        if (sourceHeader.startsWith("__")) return;
+                        Integer index = sourceColumns.get(sourceHeader);
+                        if (index != null) columns.put(canonical, index);
+                    });
+                    columns.put("source", -1);
+                    columns.put("sourceDataset", -2);
+                    columns.put("dataOrigin", -3);
+                    if (unit != null && !unit.isBlank()) columns.put("unit", -4);
+                }
                 List<String> missing = REQUIRED_COLUMNS.stream().filter(c -> !columns.containsKey(c)).toList();
                 if (!missing.isEmpty()) {
                     reject(job, "Colonnes obligatoires absentes : " + String.join(", ", missing));
@@ -77,7 +109,7 @@ public class AgricultureStatisticImportService {
                     job.setReadCount(job.getReadCount() + 1);
                     try {
                         List<String> fields = parseCsvLine(line);
-                        AgricultureStatisticDto dto = toDto(fields, columns);
+                        AgricultureStatisticDto dto = toDto(fields, columns, dataset, unit);
                         Set<ConstraintViolation<AgricultureStatisticDto>> violations = validator.validate(dto);
                         if (!violations.isEmpty()) {
                             reject(job, "Ligne " + lineNumber + " : " + violations.iterator().next().getMessage());
@@ -121,9 +153,9 @@ public class AgricultureStatisticImportService {
         return jobs.stream().map(this::toDto).toList();
     }
 
-    private AgricultureStatisticDto toDto(List<String> fields, Map<String, Integer> columns) {
-        if (fields.size() != columns.size()) throw new IllegalArgumentException("nombre de colonnes incorrect");
-        String originText = field(fields, columns, "dataOrigin");
+    private AgricultureStatisticDto toDto(List<String> fields, Map<String, Integer> columns, String dataset, String unit) {
+        if (columns.values().stream().anyMatch(i -> i >= fields.size())) throw new IllegalArgumentException("nombre de colonnes incorrect");
+        String originText = dataset == null ? field(fields, columns, "dataOrigin") : "OPEN_DATA_TN";
         DataOrigin origin;
         try { origin = DataOrigin.valueOf(originText); }
         catch (IllegalArgumentException ex) { throw new IllegalArgumentException("dataOrigin inconnu : " + originText); }
@@ -138,8 +170,9 @@ public class AgricultureStatisticImportService {
         if (!Double.isFinite(value)) throw new IllegalArgumentException("value doit être un nombre fini");
         return new AgricultureStatisticDto(field(fields, columns, "territory"),
                 field(fields, columns, "territoryLevel"), field(fields, columns, "indicator"), year,
-                value, field(fields, columns, "unit"), field(fields, columns, "source"),
-                field(fields, columns, "sourceDataset"), Instant.now(), origin);
+                value, unit != null && !unit.isBlank() ? unit : field(fields, columns, "unit"),
+                dataset == null ? field(fields, columns, "source") : OPEN_DATA_SOURCE,
+                dataset == null ? field(fields, columns, "sourceDataset") : dataset, Instant.now(), origin);
     }
 
     private AgricultureStatistic toEntity(AgricultureStatisticDto dto) {
@@ -149,6 +182,7 @@ public class AgricultureStatisticImportService {
 
     private String field(List<String> fields, Map<String, Integer> columns, String name) {
         int index = columns.get(name);
+        if (index < 0) throw new IllegalArgumentException("champ manquant : " + name);
         if (index >= fields.size()) throw new IllegalArgumentException("champ manquant : " + name);
         return fields.get(index).trim();
     }

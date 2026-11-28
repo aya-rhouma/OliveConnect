@@ -1,6 +1,7 @@
 package isims.oliveconnect.controller;
 
 import isims.oliveconnect.dto.ImportJobDto;
+import isims.oliveconnect.dto.OpenDataImportMappingDto;
 import isims.oliveconnect.service.AgricultureStatisticImportService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -29,6 +31,14 @@ public class ImportController {
     public ResponseEntity<ImportJobDto> importAgricultureStatistics(@RequestParam("file") MultipartFile file,
                                                                     @RequestParam(required = false) String triggeredBy) {
         return ResponseEntity.status(HttpStatus.CREATED).body(importService.importCsv(file, triggeredBy));
+    }
+
+    @PostMapping(value = "/agriculture-statistics/open-data", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ImportJobDto> importOpenDataStatistics(@RequestPart("file") MultipartFile file,
+                                                                  @RequestPart("mapping") OpenDataImportMappingDto mapping,
+                                                                  @RequestParam(required = false) String triggeredBy) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(importService.importOpenDataCsv(
+                file, mapping.dataset(), mapping.columns(), mapping.unit(), triggeredBy));
     }
 
     @GetMapping("/{id}")
