@@ -1,0 +1,44 @@
+package isims.oliveconnect.controller;
+
+import isims.oliveconnect.dto.ImportJobDto;
+import isims.oliveconnect.service.AgricultureStatisticImportService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/imports")
+public class ImportController {
+    private final AgricultureStatisticImportService importService;
+
+    public ImportController(AgricultureStatisticImportService importService) {
+        this.importService = importService;
+    }
+
+    @PostMapping(value = "/agriculture-statistics", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ImportJobDto> importAgricultureStatistics(@RequestParam("file") MultipartFile file,
+                                                                    @RequestParam(required = false) String triggeredBy) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(importService.importCsv(file, triggeredBy));
+    }
+
+    @GetMapping("/{id}")
+    public ImportJobDto getJob(@PathVariable String id) { return importService.getJob(id); }
+
+    @GetMapping
+    public List<ImportJobDto> getJobs(@RequestParam(required = false) String source) {
+        return importService.getJobs(source);
+    }
+
+    @ExceptionHandler(AgricultureStatisticImportService.ImportJobNotFoundException.class)
+    public ResponseEntity<Void> jobNotFound() { return ResponseEntity.notFound().build(); }
+}
