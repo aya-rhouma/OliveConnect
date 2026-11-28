@@ -168,6 +168,7 @@ ensure("notifications", {
             message: { bsonType: "string", minLength: 1, maxLength: 1000 },
             entityType: { bsonType: "string" },
             entityId: { bsonType: ["objectId", "null"] },
+            entityCode: { bsonType: "string", pattern: "^[A-Z]{3,6}-\\d{3,6}$" }, // ex. REQ-007, affiché dans la cloche
             read: { bsonType: "bool" },
             createdAt: { bsonType: "date" },
             readAt: { bsonType: ["date", "null"] },
