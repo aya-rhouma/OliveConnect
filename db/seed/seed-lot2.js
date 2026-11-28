@@ -2,7 +2,7 @@
 // Réexécutable : chaque document est remplacé à partir de sa clé métier (code).
 const fs = require("fs");
 const read = f => JSON.parse(fs.readFileSync("db/seed/" + f, "utf8"));
-const dbo = db.getSiblingDB("oliveconnect");
+const dbo = db.getSiblingDB(typeof OC_DB !== "undefined" ? OC_DB : "oliveconnect"); // OC_DB : fixé par db/init-all (T13)
 const d = s => (s ? new Date(s) : undefined);
 const PRIORITY_RANK = { HIGH: 1, MEDIUM: 2, LOW: 3 }; // même correspondance que l'enum Java Priority
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));

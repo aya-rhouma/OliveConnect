@@ -1,5 +1,5 @@
 // db/init-lot3.js — usage : mongosh "mongodb://localhost:27017/oliveconnect" --file db/init-lot3.js
-const dbo = db.getSiblingDB("oliveconnect");
+const dbo = db.getSiblingDB(typeof OC_DB !== "undefined" ? OC_DB : "oliveconnect"); // OC_DB : fixé par db/init-all (T13)
 
 function ensure(name, validator) {
     const opts = { validator, validationLevel: "strict", validationAction: "error" };
