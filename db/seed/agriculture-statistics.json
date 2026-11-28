@@ -1,0 +1,26 @@
+[
+  {
+    "territory": "Sfax",
+    "territoryLevel": "GOVERNORATE",
+    "indicator": "OLIVE_OIL_PRODUCTION",
+    "year": 2025,
+    "value": 82000,
+    "unit": "tonnes",
+    "source": "INS",
+    "sourceDataset": "DEMO-OLIVE-2025",
+    "importedAt": "2026-11-21T06:15:00Z",
+    "dataOrigin": "SYNTHETIC"
+  },
+  {
+    "territory": "Sfax",
+    "territoryLevel": "GOVERNORATE",
+    "indicator": "OLIVE_HARVESTED_AREA",
+    "year": 2025,
+    "value": 74000,
+    "unit": "hectares",
+    "source": "INS",
+    "sourceDataset": "DEMO-OLIVE-2025",
+    "importedAt": "2026-11-21T06:15:00Z",
+    "dataOrigin": "SYNTHETIC"
+  }
+]

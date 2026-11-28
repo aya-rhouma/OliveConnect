@@ -1,0 +1,20 @@
+[
+  { "code": "WEIGH-9001", "tourCode": "TOUR-001", "orchardCode": "ORCH-001", "pressCode": "PRESS-001",
+    "grossWeightKg": 100, "tareKg": 200, "quality": "A", "receivedAt": "2026-11-20T10:00:00Z",
+    "_expected": "REJET : tare supérieure au poids brut" },
+  { "code": "WEIGH-9002", "tourCode": "TOUR-001", "orchardCode": "ORCH-001", "pressCode": "PRESS-001",
+    "grossWeightKg": -50, "tareKg": 0, "quality": "A", "receivedAt": "2026-11-20T10:00:00Z",
+    "_expected": "REJET : poids négatif" },
+  { "code": "WEIGH-9003", "tourCode": "TOUR-001", "orchardCode": "ORCH-404", "pressCode": "PRESS-001",
+    "grossWeightKg": 1000, "tareKg": 100, "quality": "A", "receivedAt": "2026-11-20T10:00:00Z",
+    "_expected": "REJET : verger inexistant" },
+  { "code": "WEIGH-9004", "tourCode": "TOUR-001", "orchardCode": "ORCH-001", "pressCode": "PRESS-001",
+    "grossWeightKg": 1000, "tareKg": 100, "quality": "Z", "receivedAt": "2026-11-20T10:00:00Z",
+    "_expected": "REJET : qualité hors échelle" },
+  { "code": "WEIGH-0001", "tourCode": "TOUR-001", "orchardCode": "ORCH-001", "pressCode": "PRESS-001",
+    "grossWeightKg": 1000, "tareKg": 100, "quality": "A", "receivedAt": "2026-11-20T10:00:00Z",
+    "_expected": "REJET : code déjà utilisé (doublon)" },
+  { "code": "WEIGH-9005", "tourCode": "TOUR-001", "orchardCode": "ORCH-001", "pressCode": "PRESS-004",
+    "grossWeightKg": 1000, "tareKg": 100, "quality": "A", "receivedAt": "2026-11-20T10:00:00Z",
+    "_expected": "REJET (règle à confirmer) : pressoir en maintenance" }
+]

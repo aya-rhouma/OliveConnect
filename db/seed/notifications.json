@@ -1,0 +1,12 @@
+[
+  { "recipient": "FARMER_OF:REQ-007", "type": "REQUEST_STATUS_CHANGED", "title": "Demande planifiée",
+    "message": "Votre demande REQ-007 est planifiée pour la tournée TOUR-004 du 27/11.",
+    "entityType": "harvestRequests", "entityCode": "REQ-007", "read": false, "createdAt": "2026-11-24T09:00:00Z" },
+  { "recipient": "FARMER_OF:REQ-008", "type": "REQUEST_STATUS_CHANGED", "title": "Demande validée",
+    "message": "Votre demande urgente REQ-008 a été validée par le responsable de collecte.",
+    "entityType": "harvestRequests", "entityCode": "REQ-008", "read": false, "createdAt": "2026-11-25T08:00:00Z" },
+  { "recipient": "FARMER_OF:REQ-005", "type": "REQUEST_STATUS_CHANGED", "title": "Collecte terminée",
+    "message": "La collecte de la demande REQ-005 est terminée (2 750 kg).",
+    "entityType": "harvestRequests", "entityCode": "REQ-005", "read": true, "createdAt": "2026-11-14T14:00:00Z",
+    "readAt": "2026-11-14T18:30:00Z" }
+]

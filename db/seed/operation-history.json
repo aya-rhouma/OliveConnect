@@ -1,0 +1,14 @@
+[
+  {
+    "pressCode": "PRESS-001",
+    "action": "CAPACITY_FEED_APPLIED",
+    "timestamp": "2026-11-22T06:00:00Z",
+    "details": { "feedId": "PRESS-CAPACITY-SIM", "availableCapacityKg": 11000 }
+  },
+  {
+    "pressCode": "PRESS-004",
+    "action": "CAPACITY_FEED_APPLIED",
+    "timestamp": "2026-11-22T06:00:00Z",
+    "details": { "feedId": "PRESS-CAPACITY-SIM", "availableCapacityKg": 0 }
+  }
+]
