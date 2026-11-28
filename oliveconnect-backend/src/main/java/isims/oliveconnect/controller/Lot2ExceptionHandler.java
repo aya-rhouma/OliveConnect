@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * Limité aux contrôleurs du lot 2 pour ne pas changer le comportement des autres lots.
  */
 @RestControllerAdvice(assignableTypes = {
-        ResourceController.class, HarvestRequestController.class, SupplyController.class})
+        ResourceController.class, HarvestRequestController.class, SupplyController.class, TourController.class})
 public class Lot2ExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
