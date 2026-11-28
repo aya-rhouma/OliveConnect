@@ -174,4 +174,51 @@ class ResourceApiTests {
         mvc.perform(get("/api/resources").param("type", "WORKER").param("status", "AVAILABLE"))
                 .andExpect(jsonPath("$.length()").value(1));
     }
+
+    @Test
+    void calendrierDesRessourcesSurUnePeriode() throws Exception {
+        var ouvrier = resource("RES-001", ResourceType.WORKER, ResourceStatus.AVAILABLE);
+        resource("RES-002", ResourceType.WORKER, ResourceStatus.MAINTENANCE);
+        var benne = resource("RES-003", ResourceType.TRAILER, ResourceStatus.AVAILABLE);
+        tour("TOUR-010", IN_3_DAYS, TourStatus.PLANNED, ouvrier, benne);
+        tour("TOUR-011", IN_3_DAYS.plusDays(5), TourStatus.CANCELLED, ouvrier);   // annulée : absente
+        tour("TOUR-012", IN_3_DAYS.plusDays(10), TourStatus.COMPLETED, ouvrier);
+        tour("TOUR-013", IN_3_DAYS.plusDays(11), TourStatus.PLANNED, ouvrier);    // hors période
+
+        // bornes incluses : TOUR-010 (from) et TOUR-012 (to) apparaissent
+        mvc.perform(get("/api/resources/calendar").param("from", IN_3_DAYS.toString())
+                        .param("to", IN_3_DAYS.plusDays(10).toString()).param("type", "WORKER"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].code").value("RES-001"))
+                .andExpect(jsonPath("$[0].bookings.length()").value(2))
+                .andExpect(jsonPath("$[0].bookings[0].tourCode").value("TOUR-010"))
+                .andExpect(jsonPath("$[0].bookings[0].date").value(IN_3_DAYS.toString()))
+                .andExpect(jsonPath("$[0].bookings[0].stopCount").value(1))
+                .andExpect(jsonPath("$[0].bookings[1].tourCode").value("TOUR-012"))
+                .andExpect(jsonPath("$[0].bookings[1].tourStatus").value("COMPLETED"))
+                .andExpect(jsonPath("$[1].code").value("RES-002"))
+                .andExpect(jsonPath("$[1].status").value("MAINTENANCE"))
+                .andExpect(jsonPath("$[1].bookings.length()").value(0));
+    }
+
+    @Test
+    void calendrierDUneRessourceEtPeriodeInvalide() throws Exception {
+        var benne = resource("RES-007", ResourceType.TRAILER, ResourceStatus.AVAILABLE);
+        tour("TOUR-020", IN_3_DAYS, TourStatus.IN_PROGRESS, benne);
+
+        mvc.perform(get("/api/resources/RES-007/calendar").param("from", IN_3_DAYS.minusDays(1).toString())
+                        .param("to", IN_3_DAYS.plusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bookings[0].tourCode").value("TOUR-020"));
+        mvc.perform(get("/api/resources/RES-007/calendar").param("from", IN_3_DAYS.toString())
+                        .param("to", IN_3_DAYS.minusDays(1).toString()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/resources/calendar").param("from", IN_3_DAYS.toString())
+                        .param("to", IN_3_DAYS.plusDays(200).toString()))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/resources/RES-999/calendar").param("from", IN_3_DAYS.toString())
+                        .param("to", IN_3_DAYS.toString()))
+                .andExpect(status().isNotFound());
+    }
 }
