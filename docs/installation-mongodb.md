@@ -81,10 +81,12 @@ Dans `oliveconnect-backend/src/main/resources/application.properties` :
 
 ```properties
 spring.application.name=OliveConnect
-spring.data.mongodb.uri=mongodb://localhost:27017/oliveconnect?replicaSet=rs0
-spring.data.mongodb.auto-index-creation=true
+spring.mongodb.uri=mongodb://localhost:27017/oliveconnect?replicaSet=rs0
+spring.data.mongodb.auto-index-creation=false
 server.port=8080
 ```
+
+`auto-index-creation` reste à `false` : les index sont créés par `db/init-lot1.js` (et ses équivalents des lots 2 et 3). Les activer ferait créer en double les index `2dsphere` sous un autre nom et provoquerait une erreur au démarrage.
 
 Sans `?replicaSet=rs0`, les transactions échouent. Ce fichier est partagé : faites un `git pull` avant de le modifier et faites une petite pull request rapide pour éviter les conflits.
 

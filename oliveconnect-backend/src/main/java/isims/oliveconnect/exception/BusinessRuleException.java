@@ -1,0 +1,8 @@
+package isims.oliveconnect.exception;
+
+/** Règle métier ou donnée invalide (HTTP 400). */
+public class BusinessRuleException extends RuntimeException {
+    public BusinessRuleException(String message) {
+        super(message);
+    }
+}
