@@ -1,0 +1,232 @@
+@startuml diagramme-classes-lot1
+title OliveConnect – Lot 1 (Membre 1) : diagramme de classes\nPackage isims.oliveconnect.entity
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundCorner 8
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassBorderColor #2F5D50
+skinparam ClassHeaderBackgroundColor #E3F0EA
+skinparam ArrowColor #444444
+skinparam NoteBackgroundColor #FFF8DC
+skinparam NoteBorderColor #B8A24A
+hide empty members
+
+' ===================== ENUMERATIONS =====================
+enum Role <<enumeration>> {
+  ADMIN
+  FARMER
+  COLLECTION_MANAGER
+  TEAM_LEADER
+  LOGISTICS_MANAGER
+  PRESS_MANAGER
+}
+enum FarmerStatus <<enumeration>> {
+  ACTIVE
+  INACTIVE
+}
+enum VarietyUsage <<enumeration>> {
+  OIL
+  TABLE
+  DUAL
+}
+enum IrrigationType <<enumeration>> {
+  RAINFED
+  IRRIGATED
+}
+enum AlertType <<enumeration>> {
+  PEST_DISEASE
+  DROUGHT
+  FROST
+  FIRE
+  THEFT
+  EQUIPMENT
+  OTHER
+}
+enum AlertSeverity <<enumeration>> {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+enum AlertStatus <<enumeration>> {
+  OPEN
+  ACKNOWLEDGED
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+enum DataOrigin <<enumeration>> {
+  USER_ENTRY
+  SYNTHETIC
+  NASA_POWER
+  OPEN_DATA_TN
+}
+
+' ===================== DOCUMENTS (collections) =====================
+class User <<@Document users>> {
+  - id : ObjectId
+  - code : String  {unique}
+  - email : String  {unique}
+  - passwordHash : String
+  - fullName : String
+  - role : Role
+  - farmerId : ObjectId [0..1]
+  - enabled : boolean
+  - dataOrigin : DataOrigin
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class Farmer <<@Document farmers>> {
+  - id : ObjectId
+  - code : String  {unique}
+  - firstName : String
+  - lastName : String
+  - phone : String
+  - address : Address
+  - status : FarmerStatus
+  - dataOrigin : DataOrigin
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class Orchard <<@Document orchards>> {
+  - id : ObjectId
+  - code : String  {unique}
+  - farmerId : ObjectId
+  - name : String
+  - delegation : String
+  - location : GeoPoint  {2dsphere}
+  - totalAreaHa : double
+  - treeCount : int
+  - parcels : List<Parcel>
+  - maturityLevel : Integer [0..1]
+  - dataOrigin : DataOrigin
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class Variety <<@Document varieties>> {
+  - id : ObjectId
+  - code : String  {unique}
+  - name : String  {unique}
+  - usage : VarietyUsage
+  - oilContentPercent : OilContentRange
+  - harvestPeriod : HarvestPeriod
+  - description : String
+  - dataOrigin : DataOrigin
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+class Alert <<@Document alerts>> {
+  - id : ObjectId
+  - code : String  {unique}
+  - farmerId : ObjectId
+  - orchardId : ObjectId
+  - type : AlertType
+  - severity : AlertSeverity
+  - status : AlertStatus
+  - description : String
+  - location : GeoPoint  {2dsphere}
+  - createdBy : ObjectId
+  - handledBy : ObjectId [0..1]
+  - statusHistory : List<StatusChange>
+  - dataOrigin : DataOrigin
+  - createdAt : Instant
+  - updatedAt : Instant
+}
+
+' ===================== OBJETS IMBRIQUES =====================
+class Parcel <<embedded>> {
+  - parcelCode : String
+  - areaHa : double
+  - treeCount : int
+  - varietyId : ObjectId
+  - plantationYear : int
+  - irrigation : IrrigationType
+}
+
+class StatusChange <<embedded>> {
+  - status : AlertStatus
+  - at : Instant
+  - by : ObjectId
+  - comment : String [0..1]
+}
+
+class Address <<embedded>> {
+  - governorate : String
+  - delegation : String
+  - village : String [0..1]
+}
+
+class GeoPoint <<embedded GeoJSON>> {
+  - type : String = "Point"
+  - coordinates : double[2]
+}
+
+class OilContentRange <<embedded>> {
+  - min : double
+  - max : double
+}
+
+class HarvestPeriod <<embedded>> {
+  - startMonth : int
+  - endMonth : int
+}
+
+' ===================== RELATIONS ENTRE DOCUMENTS =====================
+Farmer "1" -- "0..*" Orchard : possède\n(orchards.farmerId)
+User "0..1" ..> "0..1" Farmer : farmerId\n(si role = FARMER)
+Alert "*" ..> "1" Orchard : orchardId
+Alert "*" ..> "1" Farmer : farmerId\n(copie de orchards.farmerId)
+Alert "*" ..> "1" User : createdBy
+Alert "*" ..> "0..1" User : handledBy
+Parcel "*" ..> "1" Variety : varietyId
+StatusChange "*" ..> "1" User : by
+
+' ===================== COMPOSITIONS (imbrication) =====================
+Orchard *-- "1..*" Parcel
+Alert *-- "0..*" StatusChange
+Farmer *-- "1" Address
+Orchard *-- "1" GeoPoint
+Alert *-- "1" GeoPoint
+Variety *-- "0..1" OilContentRange
+Variety *-- "0..1" HarvestPeriod
+
+' ===================== ENUMERATIONS UTILISEES =====================
+User ..> Role
+User ..> DataOrigin
+Farmer ..> FarmerStatus
+Variety ..> VarietyUsage
+Parcel ..> IrrigationType
+Alert ..> AlertType
+Alert ..> AlertSeverity
+Alert ..> AlertStatus
+StatusChange ..> AlertStatus
+
+note bottom of Alert
+  Transitions de statut autorisées :
+  OPEN → ACKNOWLEDGED → IN_PROGRESS → RESOLVED → CLOSED
+  (réouverture possible : RESOLVED → IN_PROGRESS)
+end note
+
+note bottom of Orchard
+  Intégrité référentielle assurée par les services :
+  existence de farmerId et de parcels[].varietyId
+  vérifiée avant chaque écriture.
+  Valeur de référence de farmerId : orchards.
+end note
+
+legend right
+  <b>Légende</b>
+  Trait plein : association entre documents
+  Pointillés (flèche) : référence par ObjectId
+  Losange plein : composition (objet imbriqué)
+  dataOrigin : énumération commune aux 3 lots
+endlegend
+@enduml

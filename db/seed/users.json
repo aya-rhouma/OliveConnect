@@ -1,0 +1,134 @@
+[
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000001"
+    },
+    "code": "USER-001",
+    "email": "admin@oliveconnect.tn",
+    "passwordHash": "$2b$10$Jg2ksj3j7j3aY9vEzPYg/.1p84.dVAHBZMTqAi6J8l58ypjkGEmPC",
+    "fullName": "Admin OliveConnect",
+    "role": "ADMIN",
+    "enabled": true,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000002"
+    },
+    "code": "USER-002",
+    "email": "mohamed.trabelsi@oliveconnect.tn",
+    "passwordHash": "$2b$10$BJEHupYwgf5qpN1izpj8ce3Qe5csbwiItHjAIgjjU.sewfzUjrfyK",
+    "fullName": "Mohamed Trabelsi",
+    "role": "FARMER",
+    "farmerId": {
+      "$oid": "665f1b000000000000000001"
+    },
+    "enabled": true,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000003"
+    },
+    "code": "USER-003",
+    "email": "collecte@oliveconnect.tn",
+    "passwordHash": "$2b$10$No.YYKn.UhNKJjx2V5eC1OaXF9Hp.fzyqtGVMAhN9E2w7jnFltkvC",
+    "fullName": "Karim Bouaziz",
+    "role": "COLLECTION_MANAGER",
+    "enabled": true,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000004"
+    },
+    "code": "USER-004",
+    "email": "chef.equipe@oliveconnect.tn",
+    "passwordHash": "$2b$10$phzna6TrYp0MBYtyfVimy.k1vronFm19bAAM9jonlGrpLhx/6s0de",
+    "fullName": "Walid Ayadi",
+    "role": "TEAM_LEADER",
+    "enabled": true,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000005"
+    },
+    "code": "USER-005",
+    "email": "logistique@oliveconnect.tn",
+    "passwordHash": "$2b$10$hnQo8RRNFnn345JeoSgKk..iGgjzr/I0GLnHsMZtRIb77oU/G97fG",
+    "fullName": "Sonia Hamdi",
+    "role": "LOGISTICS_MANAGER",
+    "enabled": true,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000006"
+    },
+    "code": "USER-006",
+    "email": "pressoir@oliveconnect.tn",
+    "passwordHash": "$2b$10$CrepSNjb2yENbzYp9QMM5uN8W2uZ7F0.YxqhwZPVvO4Zi0470.2Z2",
+    "fullName": "Anis Kammoun",
+    "role": "PRESS_MANAGER",
+    "enabled": true,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  },
+  {
+    "_id": {
+      "$oid": "665f1a000000000000000007"
+    },
+    "code": "USER-007",
+    "email": "salah.benammar@oliveconnect.tn",
+    "passwordHash": "$2b$10$LV4PGwzJ0VVERpS8oxfTLue5gZtbGRyE7YwYDyfYM7pI/F1NFrzdG",
+    "fullName": "Salah Ben Ammar",
+    "role": "FARMER",
+    "farmerId": {
+      "$oid": "665f1b000000000000000002"
+    },
+    "enabled": true,
+    "dataOrigin": "SYNTHETIC",
+    "createdAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    },
+    "updatedAt": {
+      "$date": "2026-11-25T08:00:00Z"
+    }
+  }
+]
