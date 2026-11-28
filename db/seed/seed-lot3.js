@@ -1,7 +1,7 @@
 // usage : mongosh "mongodb://localhost:27017/oliveconnect" --file db/seed/seed-lot3.js
 const fs = require("fs");
 const read = f => JSON.parse(fs.readFileSync("db/seed/" + f, "utf8"));
-const dbo = db.getSiblingDB("oliveconnect");
+const dbo = db.getSiblingDB(typeof OC_DB !== "undefined" ? OC_DB : "oliveconnect"); // OC_DB : fixé par db/init-all (T13)
 
 function loadPresses() {
     let count = 0;
@@ -51,7 +51,8 @@ function loadWeatherObservations() {
 
 function loadAgricultureStatistics() {
     const records = read("agriculture-statistics.json");
-    for (const doc of records) {
+    for (const row of records) {
+        const doc = { ...row, importedAt: new Date(row.importedAt) }; // le schéma exige une date, pas une chaîne
         dbo.agricultureStatistics.replaceOne({
             source: doc.source, sourceDataset: doc.sourceDataset, territory: doc.territory,
             indicator: doc.indicator, year: doc.year
