@@ -21,4 +21,8 @@ public interface ResourceRepository extends MongoRepository<Resource, String> {
     List<Resource> findByTypeAndStatusOrderByCodeAsc(ResourceType type, ResourceStatus status);
 
     List<Resource> findByStatusOrderByTypeAscCodeAsc(ResourceStatus status);
+
+    List<Resource> findByTypeOrderByCodeAsc(ResourceType type);
+
+    List<Resource> findAllByOrderByCodeAsc();
 }

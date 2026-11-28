@@ -17,7 +17,7 @@
  * n'utilisent pas additionalProperties:false, donc ce champ est accepté.
  */
 
-const database = db.getSiblingDB("oliveconnect");
+const database = db.getSiblingDB(typeof OC_DB !== "undefined" ? OC_DB : "oliveconnect"); // OC_DB : fixé par db/init-all (T13)
 
 // ---------------------------------------------------------------- types communs
 const num = ["double", "int", "long", "decimal"];

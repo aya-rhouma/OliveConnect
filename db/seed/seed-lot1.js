@@ -25,7 +25,7 @@
  */
 
 const fs = require("fs");
-const database = db.getSiblingDB("oliveconnect");
+const database = db.getSiblingDB(typeof OC_DB !== "undefined" ? OC_DB : "oliveconnect"); // OC_DB : fixé par db/init-all (T13)
 const SEED_DIR = "db/seed/";
 
 const load = (file) => EJSON.parse(fs.readFileSync(SEED_DIR + file, "utf8"));

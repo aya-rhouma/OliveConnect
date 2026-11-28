@@ -22,4 +22,14 @@ public interface TourRepository extends MongoRepository<Tour, String> {
 
     /** Tournées actives d'une date qui mobilisent déjà l'une des ressources (contrôle de double réservation). */
     List<Tour> findByDateAndResourceIdsInAndStatusNot(LocalDate date, Collection<String> resourceIds, TourStatus excluded);
+
+    /** Tournées d'une date encore actives : ressources déjà prises ce jour-là. */
+    List<Tour> findByDateAndStatusIn(LocalDate date, Collection<TourStatus> statuses);
+
+    /** Tournées à venir ou en cours qui mobilisent une ressource. */
+    List<Tour> findByResourceIdsContainingAndDateGreaterThanEqualAndStatusInOrderByDateAsc(
+            String resourceId, LocalDate from, Collection<TourStatus> statuses);
+
+    /** Une ressource déjà utilisée dans une tournée ne peut plus être supprimée (historique). */
+    boolean existsByResourceIdsContaining(String resourceId);
 }

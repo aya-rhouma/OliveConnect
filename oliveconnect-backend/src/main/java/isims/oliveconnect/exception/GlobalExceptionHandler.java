@@ -14,7 +14,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.stream.Collectors;
 
-/** Transforme les exceptions en réponses JSON au format ErrorResponseDto. */
+/**
+ * Transforme les exceptions en réponses JSON au format ErrorResponseDto.
+ * Les contrôleurs qui déclarent leur propre @ExceptionHandler gardent la priorité.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -28,9 +31,15 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage(), req);
     }
 
+    /** Règle métier refusée : 409 Conflict, comme dans la convention du lot 2 (BusinessRuleException). */
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ErrorResponseDto> businessRule(BusinessRuleException e, HttpServletRequest req) {
-        return build(HttpStatus.BAD_REQUEST, e.getMessage(), req);
+        return build(HttpStatus.CONFLICT, e.getMessage(), req);
+    }
+
+    @ExceptionHandler({HarvestRequestNotFoundException.class, NotificationNotFoundException.class})
+    public ResponseEntity<ErrorResponseDto> notFoundOtherLots(RuntimeException e, HttpServletRequest req) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), req);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

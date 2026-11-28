@@ -1,3 +1,26 @@
+# Initialisation complète de la base (T13)
+
+Une seule commande crée les collections des 3 lots (validations et index), charge le jeu de démonstration commun puis vérifie les références entre lots. Depuis la racine du dépôt :
+
+```powershell
+.\db\init-all.ps1                    # base "oliveconnect" sur localhost
+.\db\init-all.ps1 -Reset             # repart d'une base vide : SUPPRIME la base avant de la recréer
+.\db\init-all.ps1 -Uri "mongodb://localhost:27017/?replicaSet=rs0" -Database oliveconnect
+```
+
+Sous Linux (serveur) : `db/init-all.sh [--reset] [URI] [BASE]`. Si PowerShell refuse d'exécuter le script : `powershell -ExecutionPolicy Bypass -File .\db\init-all.ps1`.
+
+Ordre d'exécution : `init-lot1`, `init-lot2`, `init-lot3`, puis `seed-lot1` (utilisateurs, vergers…), `seed-lot3` (pressoirs, météo…), `seed-lot2` (demandes et tournées, qui ont besoin des vergers et des pressoirs), à nouveau `seed-lot3` (les pesées, qui ont besoin des tournées), et enfin `check-integrity.js`. Au premier passage du lot 3, les 8 pesées sont signalées « REJET … tournée=false » : c'est attendu, elles sont chargées au second passage.
+
+Le script est relançable. Chaque script de lot lit le nom de la base dans `OC_DB` (valeur par défaut : `oliveconnect`), ce qui permet de tester sur une base jetable sans toucher la base de développement.
+
+`check-integrity.js` affiche le nombre de documents par collection et compte les références orphelines (verger, agriculteur, demande, tournée, ressource, pressoir, utilisateur), ainsi que les copies de `farmerId` différentes de celle du verger. Il se termine en erreur s'il en trouve. On peut le lancer seul :
+
+```powershell
+mongosh "mongodb://localhost:27017" --file db/check-integrity.js
+```
+
+Résultat attendu sur une base vide : 7 utilisateurs, 10 agriculteurs, 20 vergers, 8 variétés, 10 alertes, 10 demandes, 4 tournées, 9 ressources, 2 stocks, 3 notifications, 5 pressoirs, 8 pesées, « Intégrité OK ».
 
 ## Lot 1 : utilisateurs, agriculteurs, vergers, variétés, alertes (membre 1)
 

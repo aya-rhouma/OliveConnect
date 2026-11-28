@@ -2,7 +2,7 @@
 // Réexécutable : chaque document est remplacé à partir de sa clé métier (code).
 const fs = require("fs");
 const read = f => JSON.parse(fs.readFileSync("db/seed/" + f, "utf8"));
-const dbo = db.getSiblingDB("oliveconnect");
+const dbo = db.getSiblingDB(typeof OC_DB !== "undefined" ? OC_DB : "oliveconnect"); // OC_DB : fixé par db/init-all (T13)
 const d = s => (s ? new Date(s) : undefined);
 const PRIORITY_RANK = { HIGH: 1, MEDIUM: 2, LOW: 3 }; // même correspondance que l'enum Java Priority
 const clean = o => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
@@ -104,7 +104,7 @@ function loadNotifications() {
             continue;
         }
         const doc = clean({ userId: user._id, type: n.type, title: n.title, message: n.message,
-            entityType: n.entityType, entityId: req._id, read: n.read, createdAt: d(n.createdAt),
+            entityType: n.entityType, entityId: req._id, entityCode: n.entityCode, read: n.read, createdAt: d(n.createdAt),
             readAt: n.readAt ? d(n.readAt) : null, dataOrigin: "SYNTHETIC" });
         dbo.notifications.replaceOne({ userId: doc.userId, type: doc.type, entityId: doc.entityId, createdAt: doc.createdAt },
             doc, { upsert: true });

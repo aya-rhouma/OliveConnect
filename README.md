@@ -221,9 +221,21 @@ Configuration de base :
 
 ```properties
 spring.application.name=OliveConnect
-spring.data.mongodb.uri=mongodb://localhost:27017/oliveconnect
-server.port=8080
+spring.mongodb.uri=mongodb://localhost:27017/oliveconnect
+server.port=${SERVER_PORT:8080}
+oliveconnect.weather.import-cron=${NASA_POWER_IMPORT_CRON:0 15 6 * * *}
+oliveconnect.weather.locations=${NASA_POWER_LOCATIONS:SFAX-CENTRE:34.7406:10.7603;AGAREB:34.744:10.522}
 ```
+
+Le backend importe chaque jour les observations météo NASA POWER à 06:15 (heure de Tunis), pour les sept derniers jours. Les observations existantes sont mises à jour et chaque exécution est enregistrée dans `importJobs` avec la source `NASA_POWER`. Les emplacements sont surchargeables au déploiement avec `NASA_POWER_LOCATIONS`, au format `ID:latitude:longitude;ID2:latitude:longitude`. L'horaire est personnalisable avec `NASA_POWER_IMPORT_CRON` (syntaxe cron Spring à six champs). Le service utilise l'API NASA POWER Daily Point de la communauté Agriculture et mappe T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M et WS2M vers `weatherObservations`.
+
+### Import des statistiques agricoles Open Data
+
+Le catalogue national CKAN `catalog.data.gov.tn` publie des jeux agricoles CSV dont les noms de colonnes varient selon le jeu. Pour importer une ressource CSV, envoyer `POST /api/imports/agriculture-statistics/open-data` en `multipart/form-data` avec `file` (le CSV), `mapping` (JSON) et, facultativement, `triggeredBy`. `mapping` contient `dataset` (identifiant ou titre CKAN), `columns` (correspondance modèle -> en-tête CSV pour `territory`, `territoryLevel`, `indicator`, `year` et `value`) et `unit` (unité commune facultative). La provenance et la source sont définies automatiquement à `OPEN_DATA_TN`. Les lignes sont validées puis insérées ou mises à jour par jeu, territoire, indicateur et année. Le résultat et les erreurs sont consultables via l'API d'historique des imports.
+
+Exemple de mapping : `{"dataset":"production-vegetale-sfax","columns":{"territory":"Délégation","territoryLevel":"Niveau","indicator":"Espèce","year":"Année","value":"Production"},"unit":"tonne"}`.
+
+Un fichier CSV de démonstration, [exemple-statistiques.csv](exemple-statistiques.csv), se trouve à la racine du dépôt. Il contient les en-têtes correspondant au mapping ci-dessus et une ligne de données de test. Pour l'envoyer depuis PowerShell, utilisez `-F "file=@D:\\tp\\PROJECTS\\JEE_MongoDB\\OliveConnect\\exemple-statistiques.csv"` (adaptez le chemin si le dépôt est ailleurs).
 
 ### 8.3. Lancer le backend sous Windows
 

@@ -45,6 +45,6 @@ public class AuthService {
     public UserDto me() {
         return userRepository.findById(farmerAccess.currentUser().id())
                 .map(UserDto::from)
-                .orElseThrow(() -> new ResourceNotFoundException("Compte introuvable"));
+                .orElseThrow(() -> new ResourceNotFoundException(farmerAccess.currentUser().code()));
     }
 }

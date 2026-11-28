@@ -33,6 +33,9 @@ public class Notification {
     @Field(targetType = FieldType.OBJECT_ID)
     private String entityId;
 
+    /** Code métier de l'objet concerné (ex. REQ-007), affiché sans requête supplémentaire. */
+    private String entityCode;
+
     private boolean read;
     private Instant createdAt;
     private Instant readAt;

@@ -1,6 +1,6 @@
 // db/init-lot2.js — usage : mongosh "mongodb://localhost:27017/oliveconnect" --file db/init-lot2.js
 // Lot 2 (membre 2) : harvestRequests, tours, resources, supplies, notifications.
-const dbo = db.getSiblingDB("oliveconnect");
+const dbo = db.getSiblingDB(typeof OC_DB !== "undefined" ? OC_DB : "oliveconnect"); // OC_DB : fixé par db/init-all (T13)
 
 function ensure(name, validator) {
     const opts = { validator, validationLevel: "strict", validationAction: "error" };
@@ -163,11 +163,12 @@ ensure("notifications", {
         required: ["userId", "type", "title", "message", "read", "createdAt"],
         properties: {
             userId: { bsonType: "objectId" },
-            type: { enum: ["REQUEST_STATUS_CHANGED", "TOUR_ASSIGNED", "ALERT_CREATED", "SUPPLY_LOW"] },
+            type: { enum: ["REQUEST_DECLARED", "REQUEST_STATUS_CHANGED", "TOUR_ASSIGNED", "ALERT_CREATED", "SUPPLY_LOW"] },
             title: { bsonType: "string", minLength: 1, maxLength: 120 },
             message: { bsonType: "string", minLength: 1, maxLength: 1000 },
             entityType: { bsonType: "string" },
             entityId: { bsonType: ["objectId", "null"] },
+            entityCode: { bsonType: "string", pattern: "^[A-Z]{3,6}-\\d{3,6}$" }, // ex. REQ-007, affiché dans la cloche
             read: { bsonType: "bool" },
             createdAt: { bsonType: "date" },
             readAt: { bsonType: ["date", "null"] },
