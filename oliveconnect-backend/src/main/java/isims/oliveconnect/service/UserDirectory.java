@@ -7,8 +7,13 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Component;
 
+import isims.oliveconnect.security.AppUser;
+
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Lecture minimale de la collection users (lot 1) pour trouver les destinataires des notifications.
@@ -40,6 +45,26 @@ public class UserDirectory {
     public Optional<String> findUserIdByEmail(String email) {
         if (email == null || email.isBlank()) return Optional.empty();
         return findIds(Criteria.where("email").is(email)).stream().findFirst();
+    }
+
+    /** Compte actif complet (id, rôle, farmerId) correspondant à l'email de connexion. */
+    public Optional<AppUser> findActiveUserByEmail(String email) {
+        if (email == null || email.isBlank()) return Optional.empty();
+        Query query = Query.query(Criteria.where("email").is(email).and("enabled").is(true));
+        query.fields().include("_id", "email", "role", "farmerId");
+        return Optional.ofNullable(mongo.findOne(query, Document.class, USERS)).map(d -> new AppUser(
+                d.getObjectId("_id").toHexString(), d.getString("email"), d.getString("role"),
+                d.getObjectId("farmerId") == null ? null : d.getObjectId("farmerId").toHexString()));
+    }
+
+    /** Emails des comptes à partir de leurs ids (historique des statuts). */
+    public Map<String, String> emailsByIds(Collection<String> userIds) {
+        List<ObjectId> ids = userIds.stream().filter(UserDirectory::isObjectId).distinct().map(ObjectId::new).toList();
+        if (ids.isEmpty()) return Map.of();
+        Query query = Query.query(Criteria.where("_id").in(ids));
+        query.fields().include("_id", "email");
+        return mongo.find(query, Document.class, USERS).stream().collect(Collectors.toMap(
+                d -> d.getObjectId("_id").toHexString(), d -> d.getString("email")));
     }
 
     public boolean isActiveUser(String userId) {
