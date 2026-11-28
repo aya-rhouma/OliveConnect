@@ -221,7 +221,7 @@ Configuration de base :
 
 ```properties
 spring.application.name=OliveConnect
-spring.data.mongodb.uri=mongodb://localhost:27017/oliveconnect
+spring.mongodb.uri=mongodb://localhost:27017/oliveconnect
 server.port=${SERVER_PORT:8080}
 oliveconnect.weather.import-cron=${NASA_POWER_IMPORT_CRON:0 15 6 * * *}
 oliveconnect.weather.locations=${NASA_POWER_LOCATIONS:SFAX-CENTRE:34.7406:10.7603;AGAREB:34.744:10.522}

@@ -81,7 +81,7 @@ Dans `oliveconnect-backend/src/main/resources/application.properties` :
 
 ```properties
 spring.application.name=OliveConnect
-spring.data.mongodb.uri=mongodb://localhost:27017/oliveconnect?replicaSet=rs0
+spring.mongodb.uri=mongodb://localhost:27017/oliveconnect?replicaSet=rs0
 spring.data.mongodb.auto-index-creation=true
 server.port=8080
 ```
