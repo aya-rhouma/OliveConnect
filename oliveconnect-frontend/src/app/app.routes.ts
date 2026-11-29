@@ -64,6 +64,12 @@ export const routes: Routes = [
         canActivate: [roleGuard('ADMIN')],
         loadComponent: comingSoon,
       },
+            {
+        path: 'demo-graphiques',
+        title: 'Démonstration des graphiques — OliveConnect',
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: () => import('./features/demo-charts/charts-demo.page').then(m => m.ChartsDemoPage),
+      },
     ],
   },
 
