@@ -5,21 +5,26 @@ export interface MapPosition {
   lng: number;
 }
 
-interface LeafletMap {
+export interface LeafletMap {
   setView(center: [number, number], zoom: number): LeafletMap;
+  fitBounds(bounds: [number, number][]): LeafletMap;
   on(event: string, handler: (event: { latlng: MapPosition }) => void): LeafletMap;
   remove(): void;
 }
 
-interface LeafletMarker {
+export interface LeafletMarker {
   setLatLng(position: [number, number]): LeafletMarker;
   addTo(map: LeafletMap): LeafletMarker;
+  bindPopup(content: string): LeafletMarker;
+  on(event: string, handler: (event: { latlng: MapPosition }) => void): LeafletMarker;
+  remove(): LeafletMarker;
 }
 
-interface LeafletApi {
+export interface LeafletApi {
   map(element: HTMLElement, options: Record<string, unknown>): LeafletMap;
   tileLayer(url: string, options: Record<string, unknown>): { addTo(map: LeafletMap): unknown };
   marker(position: [number, number], options: Record<string, unknown>): LeafletMarker;
+  circleMarker(position: [number, number], options: Record<string, unknown>): LeafletMarker;
 }
 
 declare global {

@@ -24,6 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Alertes', path: '/alertes', roles: ['ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER'] },
   { label: 'Référentiels', path: '/referentiels', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
   { label: 'Comptes', path: '/admin/comptes', roles: ['ADMIN'] },
+  { label: 'Graphiques', path: '/demo-graphiques', roles: ['ADMIN'] },
 
   // Lot 3 : pressoirs, carte, tableau de bord
   { label: 'Capacité pressoirs', path: '/pressoirs/capacite', roles: ['ADMIN', 'PRESS_MANAGER'] },

@@ -1,53 +1,67 @@
-<div class="farmer-space">
-
-  <section class="page-content" aria-labelledby="page-title">
-    <div class="heading-row">
-      <div>
-        <p class="eyebrow">ESPACE AGRICULTEUR</p>
-        <h1 id="page-title">Carte des vergers</h1>
-        <p class="intro">Choisissez la position de votre parcelle en déplaçant le marqueur ou en saisissant ses coordonnées.</p>
-      </div>
-      <span class="map-status"><i></i> OpenStreetMap</span>
+<main class="map-page" aria-labelledby="page-title">
+  <header class="heading-row">
+    <div>
+      <p class="eyebrow">OLIVECONNECT · TERRITOIRE</p>
+      <h1 id="page-title">Carte interactive des vergers</h1>
+      <p class="intro">Explorez les vergers de la région de Sfax, repérez leur maturité et consultez leurs informations.</p>
     </div>
+    <div class="map-status"><i></i> Fond de carte OpenStreetMap</div>
+  </header>
 
-    <div class="map-layout">
-      <section class="map-card" aria-label="Carte interactive de Sfax">
-        <div class="map-toolbar">
-          <div><strong>Région de Sfax</strong><small>Tunisie · 34,74° N, 10,76° E</small></div>
-          <button class="secondary-button" type="button" (click)="centerOnSelected()">Recentrer</button>
-        </div>
-        <app-position-map class="map-canvas" [position]="{ lat: latitude, lng: longitude }" (positionChange)="onPositionChange($event)" (positionConfirmed)="onPositionConfirmed($event)"></app-position-map>
-        <p class="map-hint">Cliquez sur la carte ou faites glisser le marqueur pour choisir un emplacement.</p>
-      </section>
-
-      <aside class="selection-card" aria-labelledby="selection-title">
-        <h2 id="selection-title">Choisir une position</h2>
-        <p class="card-intro">Coordonnées GPS de votre parcelle.</p>
-
-        <label class="coordinate-field">
-          <span>Latitude</span>
-          <input type="number" step="any" min="-90" max="90" [value]="latitude" (input)="onLatitudeInput($event)" aria-label="Latitude" />
-        </label>
-        <label class="coordinate-field">
-          <span>Longitude</span>
-          <input type="number" step="any" min="-180" max="180" [value]="longitude" (input)="onLongitudeInput($event)" aria-label="Longitude" />
-        </label>
-
-        <button class="secondary-button location-button" type="button" (click)="useMyLocation()" [disabled]="locating">
-          {{ locating ? 'Localisation…' : 'Utiliser ma position actuelle' }}
-        </button>
-        @if (locationError) { <p class="error-message" role="alert">{{ locationError }}</p> }
-
-        <div class="location-summary">
-          <strong>{{ locationName }}</strong>
-          <span>{{ latitude | number:'1.5-5' }}° N, {{ longitude | number:'1.5-5' }}° E</span>
-        </div>
-        <button class="primary-button" type="button" (click)="confirmPosition()">Confirmer cette position</button>
-      </aside>
-    </div>
-
-    @if (showConfirmation) {
-      <p class="confirmation" role="status">Position confirmée : {{ latitude | number:'1.5-5' }}, {{ longitude | number:'1.5-5' }}</p>
-    }
+  <section class="summary" aria-label="Résumé des vergers">
+    <div><strong>{{ features().length }}</strong><span>vergers chargés</span></div>
+    <div><strong>{{ visibleFeatures().length }}</strong><span>affichés</span></div>
+    <div><strong>{{ features().reduce((total, feature) => total + (feature.properties.treeCount || 0), 0) | number }}</strong><span>oliviers</span></div>
   </section>
-</div>
+
+  @if (loadError()) {
+    <div class="notice error" role="alert"><span>{{ loadError() }}</span><button type="button" class="text-button" (click)="reload()">Réessayer</button></div>
+  }
+
+  <div class="map-layout">
+    <section class="map-card" aria-label="Carte des vergers de Sfax">
+      <div class="map-toolbar">
+        <div><strong>Région de Sfax</strong><small>Zoomez et sélectionnez un marqueur pour voir le verger</small></div>
+        <button class="secondary-button" type="button" (click)="reload()" [disabled]="loading()">{{ loading() ? 'Actualisation…' : 'Actualiser' }}</button>
+      </div>
+      <app-orchard-leaflet-map class="map-canvas" [features]="visibleFeatures()" [selectedCode]="selectedCode()" (orchardSelected)="selectOrchard($event)"></app-orchard-leaflet-map>
+      <div class="legend" aria-label="Légende du niveau de maturité">
+        <span><i class="maturity-low"></i> Faible (0–2)</span><span><i class="maturity-medium"></i> Moyen (3–4)</span><span><i class="maturity-high"></i> Élevé (5–7)</span><span><i class="maturity-unknown"></i> Non renseigné</span>
+      </div>
+    </section>
+
+    <aside class="orchard-panel" aria-labelledby="orchard-list-title">
+      <div class="panel-heading"><div><h2 id="orchard-list-title">Vergers</h2><p>{{ visibleFeatures().length }} résultat{{ visibleFeatures().length > 1 ? 's' : '' }}</p></div></div>
+      <label class="search-field"><span>Rechercher</span><input type="search" [ngModel]="search()" (ngModelChange)="search.set($event)" placeholder="Nom, code, délégation…" /></label>
+      <label class="search-field"><span>Maturité des olives</span><select [ngModel]="maturityFilter()" (ngModelChange)="maturityFilter.set($event)"><option value="all">Tous les niveaux</option><option value="low">Faible (0–2)</option><option value="medium">Moyen (3–4)</option><option value="high">Élevé (5–7)</option><option value="unknown">Non renseignée</option></select></label>
+      <button type="button" class="text-button clear-button" (click)="clearFilters()">Effacer les filtres</button>
+
+      @if (loading() && features().length === 0) {
+        <p class="empty-state" role="status">Chargement des vergers…</p>
+      } @else if (visibleFeatures().length === 0) {
+        <p class="empty-state">{{ features().length ? 'Aucun verger ne correspond à ces filtres.' : 'Aucun verger géolocalisé à afficher.' }}</p>
+      } @else {
+        <ul class="orchard-list">
+          @for (feature of visibleFeatures(); track feature.properties.code) {
+            <li>
+              <button type="button" class="orchard-item" [class.selected]="selectedCode() === feature.properties.code" [attr.aria-pressed]="selectedCode() === feature.properties.code" (click)="selectOrchard(feature.properties.code)">
+                <span class="maturity-dot" [class.low]="feature.properties.maturityLevel !== null && feature.properties.maturityLevel < 3" [class.medium]="feature.properties.maturityLevel !== null && feature.properties.maturityLevel >= 3 && feature.properties.maturityLevel < 5" [class.high]="feature.properties.maturityLevel !== null && feature.properties.maturityLevel >= 5" [class.unknown]="feature.properties.maturityLevel === null"></span>
+                <span class="orchard-copy"><strong>{{ feature.properties.name }}</strong><small>{{ feature.properties.code }} · {{ feature.properties.delegation }}</small><small>{{ feature.properties.treeCount | number }} arbres · {{ feature.properties.totalAreaHa | number:'1.1-2' }} ha</small></span>
+                <span class="arrow" aria-hidden="true">›</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+
+      @if (selectedOrchard(); as selected) {
+        <section class="detail-card" aria-live="polite" aria-label="Détail du verger sélectionné">
+          <div class="detail-heading"><h3>{{ selected.properties.name }}</h3><button type="button" class="close-button" aria-label="Fermer le détail" (click)="selectedCode.set(null)">×</button></div>
+          <p>{{ selected.properties.code }} · {{ selected.properties.delegation }}</p>
+          <dl><div><dt>Surface</dt><dd>{{ selected.properties.totalAreaHa | number:'1.1-2' }} ha</dd></div><div><dt>Nombre d’arbres</dt><dd>{{ selected.properties.treeCount | number }}</dd></div><div><dt>Maturité</dt><dd>{{ selected.properties.maturityLevel ?? 'Non renseignée' }}<span>@if (selected.properties.maturityLevel !== null) { / 7 }</span></dd></div><div><dt>Variété principale</dt><dd>{{ selected.properties.mainVariety || 'Non renseignée' }}</dd></div></dl>
+        </section>
+      }
+    </aside>
+  </div>
+  <p class="map-attribution">Les marqueurs représentent les coordonnées des vergers enregistrées dans OliveConnect. Données cartographiques © OpenStreetMap.</p>
+</main>
