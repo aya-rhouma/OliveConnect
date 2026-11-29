@@ -20,7 +20,13 @@ export const routes: Routes = [
       {
         path: 'carte',
         title: 'Carte des vergers — OliveConnect',
+        canActivate: [roleGuard('FARMER')],
         loadComponent: () => import('./features/map/position-map.page').then(m => m.PositionMapPage),
+      },
+      {
+        path: 'pesees',
+        title: 'Pesées — OliveConnect',
+        loadComponent: () => import('./features/weighings/weighings.page').then(m => m.WeighingsPage),
       },
 
       // Lot 2 : collectes et ressources (écrans T44 à T57 à venir)

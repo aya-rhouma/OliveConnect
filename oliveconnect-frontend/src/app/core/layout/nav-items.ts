@@ -27,4 +27,5 @@ export const NAV_ITEMS: NavItem[] = [
 
   // Lot 3 : pressoirs, carte, tableau de bord (à compléter par le membre 3)
   { label: 'Carte', path: '/carte' },
+  { label: 'Pesées', path: '/pesees', roles: ['FARMER'] },
 ];

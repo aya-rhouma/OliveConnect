@@ -40,6 +40,23 @@ public class ReferenceDirectory {
                         d.getString("name"), d.getObjectId("farmerId").toHexString()));
     }
 
+    public List<OrchardRef> findOrchardsByFarmerId(String farmerId) {
+        if (!ObjectId.isValid(farmerId)) return List.of();
+        Query query = Query.query(Criteria.where("farmerId").is(new ObjectId(farmerId)));
+        query.fields().include("_id", "code", "name", "farmerId");
+        return mongo.find(query, Document.class, "orchards").stream()
+                .map(d -> new OrchardRef(d.getObjectId("_id").toHexString(), d.getString("code"),
+                        d.getString("name"), d.getObjectId("farmerId").toHexString())).toList();
+    }
+
+    public String codeById(String collection, String id) {
+        if (!ObjectId.isValid(id)) return null;
+        Query query = Query.query(Criteria.where("_id").is(new ObjectId(id)));
+        query.fields().include("code");
+        Document document = mongo.findOne(query, Document.class, collection);
+        return document == null ? null : document.getString("code");
+    }
+
     /** Codes métier (ORCH-001, FARM-001...) d'une collection à partir des ids, en une requête. */
     public Map<String, String> codesByIds(String collection, Collection<String> ids) {
         List<ObjectId> objectIds = ids.stream().filter(Objects::nonNull).filter(ObjectId::isValid)

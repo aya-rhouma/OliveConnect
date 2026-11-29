@@ -205,6 +205,23 @@ export interface StopUpdate {
   collectedQuantityKg?: number | null;
 }
 
+// ----------------------------------------------------------------------- pesées
+
+export type Quality = 'A' | 'B' | 'C';
+export interface Press { code: string; name: string; status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE'; }
+export interface Weighing {
+  code: string; tourCode: string; orchardCode: string; farmerCode: string; pressCode: string;
+  grossWeightKg: number; tareKg: number; netWeightKg: number; quality: Quality; receivedAt: string; dataOrigin: DataOrigin;
+}
+export interface WeighingCreate {
+  tourCode: string; orchardCode: string; pressCode: string; grossWeightKg: number; tareKg: number; quality: Quality;
+}
+export interface WeighingOptions {
+  orchards: { code: string; name: string }[];
+  tours: { code: string; date: string; status: TourStatus; pressCode: string; orchardCodes: string[] }[];
+  presses: { code: string; name: string }[];
+}
+
 // --------------------------------------------------------------- notifications
 
 export type NotificationType =

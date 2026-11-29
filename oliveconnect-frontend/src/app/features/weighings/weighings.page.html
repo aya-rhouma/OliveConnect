@@ -1,0 +1,86 @@
+<main class="farmer-space">
+  <section class="page-content" aria-labelledby="page-title">
+    <div class="heading-row">
+      <div>
+        <p class="eyebrow">{{ isFarmer() ? 'ESPACE AGRICULTEUR' : 'ESPACE COOPÉRATIVE' }}</p>
+        <h1 id="page-title">{{ isFarmer() ? 'Mes pesées' : 'Saisie des pesées' }}</h1>
+        <p class="intro">{{ isFarmer() ? 'Retrouvez les poids enregistrés pour les récoltes de vos vergers.' : 'Enregistrez le poids des olives réceptionnées au pressoir.' }}</p>
+      </div>
+      <div class="heading-actions">
+        <span class="map-status"><i></i>{{ today | date:'EEEE d MMMM y' }}</span>
+        <button class="add-button" type="button" (click)="focusEntryForm()">＋ Ajouter une pesée</button>
+      </div>
+    </div>
+
+    @if (loadError()) { <p class="error-message" role="alert">{{ loadError() }}</p> }
+    @if (success()) { <p class="confirmation" role="status">Pesée {{ success() }} enregistrée avec succès.</p> }
+
+    @if (isFarmer()) {
+      <section class="list-card" aria-label="Historique de mes pesées">
+        @if (weighings().length) {
+          <div class="table-wrap"><table>
+            <thead><tr><th>Date de réception</th><th>Verger</th><th>Pressoir</th><th>Poids brut</th><th>Tare</th><th>Poids net</th><th>Qualité</th></tr></thead>
+            <tbody>@for (weighing of weighings(); track weighing.code) {
+              <tr><td><strong>{{ weighing.receivedAt | date:'dd/MM/yyyy HH:mm' }}</strong><small>{{ weighing.code }} · {{ weighing.tourCode }}</small></td><td>{{ weighing.orchardCode }}</td><td>{{ weighing.pressCode }}</td><td>{{ weighing.grossWeightKg | number:'1.2-2' }} kg</td><td>{{ weighing.tareKg | number:'1.2-2' }} kg</td><td class="net-value">{{ weighing.netWeightKg | number:'1.2-2' }} kg</td><td><span class="quality">{{ weighing.quality }}</span></td></tr>
+            }</tbody>
+          </table></div>
+          <div class="list-footer">{{ weighings().length }} pesée{{ weighings().length > 1 ? 's' : '' }} enregistrée{{ weighings().length > 1 ? 's' : '' }}</div>
+        } @else if (!loadError()) {
+          <div class="empty-state"><span class="empty-icon">⚖</span><h2>Aucune pesée enregistrée</h2><p>Les pesées de vos récoltes apparaîtront ici après leur réception au pressoir.</p></div>
+        }
+      </section>
+      @if (showFarmerForm()) {
+        <section class="form-card farmer-form" id="formulaire-pesee-agriculteur" aria-label="Ajouter une pesée">
+          <div class="card-heading"><span class="heading-icon">⚖</span><div><h2>Ajouter une pesée</h2><p>Choisissez une tournée qui concerne l’un de vos vergers.</p></div></div>
+          @if (!farmerOptions()?.tours?.length) { <p class="error-message" role="status">Aucune tournée en cours ou terminée avec un pressoir actif ne concerne vos vergers.</p> }
+          <form (ngSubmit)="submit()">
+            <div class="row">
+              <label><span class="label-title">Tournée de collecte <em>*</em></span><select required [ngModel]="tourCode()" (ngModelChange)="selectTour($event)" name="farmerTour"><option value="">Choisir une tournée</option>@for (tour of farmerOptions()?.tours ?? []; track tour.code) { <option [value]="tour.code">{{ tour.code }} · {{ tour.date | date:'dd/MM/yyyy' }}</option> }</select></label>
+              <label><span class="label-title">Mon verger <em>*</em></span><select required [(ngModel)]="orchardCode" name="farmerOrchard" [disabled]="!selectedFarmerTour()"><option value="">Choisir un verger</option>@for (orchard of farmerOrchardsForTour(); track orchard.code) { <option [value]="orchard.code">{{ orchard.code }} · {{ orchard.name }}</option> }</select></label>
+            </div>
+            <label>Pressoir affecté <input [value]="assignedPressLabel()" readonly aria-label="Pressoir affecté à la tournée"></label>
+            <p class="section-label">MESURE DU POIDS <span>en kilogrammes (kg)</span></p>
+            <div class="row">
+              <label><span class="label-title">Poids brut <em>*</em></span><div class="input-unit"><input type="number" required min="0.01" step="0.01" [(ngModel)]="grossWeightKg" name="farmerGross" placeholder="0,00"><span>kg</span></div></label>
+              <label>Tare<div class="input-unit"><input type="number" min="0" step="0.01" [(ngModel)]="tareKg" name="farmerTare" placeholder="0,00"><span>kg</span></div></label>
+            </div>
+            <div class="net"><span>Poids net calculé</span><strong>{{ netWeight | number:'1.2-2' }} <small>kg</small></strong></div>
+            <label><span class="label-title">Classe de qualité <em>*</em></span><select required [(ngModel)]="quality" name="farmerQuality">@for (q of qualities; track q) { <option [value]="q">{{ qualityLabels[q] }}</option> }</select></label>
+            @if (formError()) { <p class="error-message" role="alert">{{ formError() }}</p> }
+            <div class="form-actions"><button class="cancel-button" type="button" (click)="showFarmerForm.set(false)">Annuler</button><button class="primary-button" [disabled]="saving() || !farmerOptions()?.tours?.length">{{ saving() ? 'Enregistrement…' : 'Enregistrer la pesée' }}</button></div>
+          </form>
+        </section>
+      }
+    } @else {
+      <div class="map-layout">
+        <section class="form-card" id="formulaire-pesee" aria-label="Formulaire de pesée">
+          <div class="card-heading"><span class="heading-icon">⚖</span><div><h2>Détails de la pesée</h2><p>Les champs marqués d’un * sont obligatoires.</p></div></div>
+          <form (ngSubmit)="submit()">
+            <label><span class="label-title">Tournée de collecte <em>*</em></span><select required [ngModel]="tourCode()" (ngModelChange)="selectTour($event)" name="tour"><option value="">Choisir une tournée</option>@for (tour of tours(); track tour.code) { <option [value]="tour.code">{{ tour.code }} · {{ tour.date | date:'dd/MM/yyyy' }} · {{ tour.status === 'IN_PROGRESS' ? 'En cours' : 'Terminée' }}</option> }</select></label>
+            <div class="row">
+              <label><span class="label-title">Verger collecté <em>*</em></span><select required [(ngModel)]="orchardCode" name="orchard" [disabled]="!selectedTour()"><option value="">Choisir un verger</option>@for (stop of selectedTour()?.stops; track stop.order) { <option [value]="stop.orchardCode">{{ stop.orchardCode }} · arrêt {{ stop.order }}</option> }</select></label>
+              <label><span class="label-title">Pressoir <em>*</em></span><select required [(ngModel)]="pressCode" name="press" [disabled]="!!selectedTour()?.pressCode"><option value="">Choisir un pressoir</option>@for (press of presses(); track press.code) { <option [value]="press.code">{{ press.code }} · {{ press.name }}</option> }</select><small>@if (selectedTour()?.pressCode) { Pressoir affecté à la tournée } @else { Sélectionnez le pressoir de réception }</small></label>
+            </div>
+            <p class="section-label">MESURE DU POIDS <span>en kilogrammes (kg)</span></p>
+            <div class="row">
+              <label><span class="label-title">Poids brut <em>*</em></span><div class="input-unit"><input type="number" required min="0.01" step="0.01" [(ngModel)]="grossWeightKg" name="gross" placeholder="0,00"><span>kg</span></div></label>
+              <label>Tare<div class="input-unit"><input type="number" min="0" step="0.01" [(ngModel)]="tareKg" name="tare" placeholder="0,00"><span>kg</span></div></label>
+            </div>
+            <div class="net"><span>Poids net calculé</span><strong>{{ netWeight | number:'1.2-2' }} <small>kg</small></strong></div>
+            <label><span class="label-title">Classe de qualité <em>*</em></span><select required [(ngModel)]="quality" name="quality">@for (q of qualities; track q) { <option [value]="q">{{ qualityLabels[q] }}</option> }</select></label>
+            @if (formError()) { <p class="error-message" role="alert">{{ formError() }}</p> }
+            @if (success()) { <p class="confirmation" role="status">Pesée {{ success() }} enregistrée avec succès.</p> }
+            <button class="primary-button" [disabled]="saving() || !tours().length">{{ saving() ? 'Enregistrement…' : 'Enregistrer la pesée' }}</button>
+          </form>
+        </section>
+        <aside class="selection-card">
+          <h2>À vérifier avant validation</h2>
+          <p class="card-intro">Pour une pesée fiable et complète.</p>
+          <ol><li>Vérifiez la tournée et le verger collecté.</li><li>Relevez le poids brut sur la balance.</li><li>Indiquez la tare du contenant pour calculer le poids net.</li></ol>
+          <div class="location-summary"><strong>Poids net</strong><span>Poids brut moins tare du contenant.</span></div>
+          <div class="counts"><span>{{ tours().length }} tournées disponibles</span><span>{{ presses().length }} pressoirs actifs</span></div>
+        </aside>
+      </div>
+    }
+  </section>
+</main>
