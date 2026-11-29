@@ -1,15 +1,5 @@
-<main class="farmer-space">
-  <header class="topbar">
-    <a class="brand" routerLink="/collectes/mes-demandes" aria-label="OliveConnect, espace agriculteur">OliveConnect</a>
-    <nav aria-label="Navigation de l’espace agriculteur">
-      <a routerLink="/collectes/mes-demandes">Mon espace</a>
-      <a class="active" routerLink="/carte" aria-current="page">Carte des vergers</a>
-    </nav>
-    <div class="account">
-      <span>{{ auth.user()?.fullName }}</span>
-      <button type="button" (click)="auth.logout()">Se déconnecter</button>
-    </div>
-  </header>
+<div class="farmer-space">
+  
 
   <section class="page-content" aria-labelledby="page-title">
     <div class="heading-row">
@@ -61,4 +51,4 @@
       <p class="confirmation" role="status">Position confirmée : {{ latitude | number:'1.5-5' }}, {{ longitude | number:'1.5-5' }}</p>
     }
   </section>
-</main>
+</div>

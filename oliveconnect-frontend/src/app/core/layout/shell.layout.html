@@ -1,0 +1,30 @@
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" [routerLink]="auth.homeUrl()">OliveConnect</a>
+
+    <button type="button" class="menu-toggle" aria-controls="main-nav"
+            [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+      Menu
+    </button>
+
+    <nav id="main-nav" aria-label="Navigation principale" [class.open]="menuOpen()">
+      @for (item of items(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" (click)="menuOpen.set(false)">{{ item.label }}</a>
+      }
+    </nav>
+
+    @if (auth.user(); as user) {
+      <div class="account">
+        <span class="who">
+          <strong>{{ user.fullName }}</strong>
+          <small>{{ roleLabels[user.role] }}</small>
+        </span>
+        <button type="button" class="btn btn-secondary" (click)="auth.logout()">Se déconnecter</button>
+      </div>
+    }
+  </header>
+
+  <div class="content">
+    <router-outlet />
+  </div>
+</div>

@@ -1,0 +1,32 @@
+:host { display: block; min-height: 100vh; background: var(--oc-bg); }
+.topbar {
+  min-height: 64px; padding: 8px max(20px, calc((100vw - 1180px) / 2));
+  display: flex; align-items: center; gap: 28px;
+  background: var(--oc-surface); border-bottom: 1px solid var(--oc-line);
+}
+.brand { color: var(--oc-olive); font-size: 1.15rem; font-weight: 700; }
+nav { display: flex; align-self: stretch; gap: 4px; }
+nav a {
+  display: flex; align-items: center; padding: 0 12px;
+  color: var(--oc-muted); border-bottom: 2px solid transparent;
+}
+nav a:hover { color: var(--oc-olive); }
+nav a.active { color: var(--oc-olive); border-bottom-color: var(--oc-olive); font-weight: 600; }
+.account { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.who { display: grid; text-align: right; line-height: 1.25; }
+.who small { color: var(--oc-muted); }
+.menu-toggle {
+  display: none; margin-left: auto; padding: 8px 12px;
+  border: 1px solid var(--oc-border); border-radius: 8px; background: var(--oc-surface); color: var(--oc-olive);
+}
+.content { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+
+@media (max-width: 800px) {
+  .topbar { flex-wrap: wrap; gap: 8px 16px; }
+  .menu-toggle { display: block; }
+  .account { order: 2; margin-left: 0; width: 100%; justify-content: space-between; }
+  nav { display: none; order: 3; width: 100%; flex-direction: column; }
+  nav.open { display: flex; }
+  nav a { min-height: 42px; border-bottom: 0; border-left: 3px solid transparent; }
+  nav a.active { border-left-color: var(--oc-olive); }
+}
