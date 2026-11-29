@@ -28,6 +28,12 @@ export const routes: Routes = [
         title: 'Pesées — OliveConnect',
         loadComponent: () => import('./features/weighings/weighings.page').then(m => m.WeighingsPage),
       },
+      {
+        path: 'pressoirs/capacite',
+        title: 'Capacité des pressoirs — OliveConnect',
+        canActivate: [roleGuard('ADMIN', 'PRESS_MANAGER')],
+        loadComponent: () => import('./features/press-capacity/press-capacity.page').then(m => m.PressCapacityPage),
+      },
 
       // Lot 2 : collectes et ressources (écrans T44 à T57 à venir)
       {
