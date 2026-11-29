@@ -2,6 +2,8 @@ package isims.oliveconnect.controller;
 
 import isims.oliveconnect.exception.BusinessRuleException;
 import isims.oliveconnect.exception.NotFoundException;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -12,7 +14,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 /**
  * Erreurs des API du lot 2, au format ProblemDetail ({@code detail} est affichable tel quel).
  * Limité aux contrôleurs du lot 2 pour ne pas changer le comportement des autres lots.
+ * Priorité maximale : sans elle, le GlobalExceptionHandler du lot 1 (qui vise tous les contrôleurs)
+ * pourrait répondre à sa place, et le frontend ne reconnaîtrait plus « Conflit de version ».
  */
+@Order(Ordered.HIGHEST_PRECEDENCE)
 @RestControllerAdvice(assignableTypes = {
         ResourceController.class, HarvestRequestController.class, SupplyController.class, TourController.class})
 public class Lot2ExceptionHandler {
