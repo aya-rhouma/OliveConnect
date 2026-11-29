@@ -1,85 +1,60 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, ViewChild, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { MapPosition, PositionMapComponent } from '../../shared/position-map/position-map.component';
-import { AuthService } from '../../core/auth/auth.service';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { OrchardLeafletMapComponent } from './orchard-leaflet-map.component';
+import { OrchardFeature, OrchardFeatureCollection } from './orchard-map.models';
+import { OrchardMapService } from './orchard-map.service';
 
 @Component({
-  imports: [PositionMapComponent, DecimalPipe, RouterLink],
+  imports: [OrchardLeafletMapComponent, DecimalPipe, FormsModule],
   selector: 'app-position-map-page',
   styleUrl: './position-map.page.css',
   templateUrl: './position-map.page.html',
 })
 export class PositionMapPage {
-  protected readonly auth = inject(AuthService);
-  @ViewChild(PositionMapComponent) private map?: PositionMapComponent;
-  latitude = 34.7406;
-  longitude = 10.7603;
-  locating = false;
-  locationError = '';
-  locationName = 'Sfax, Tunisie';
-  showConfirmation = false;
+  private readonly orchardMap = inject(OrchardMapService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly features = signal<OrchardFeature[]>([]);
+  readonly loading = signal(true);
+  readonly loadError = signal('');
+  readonly search = signal('');
+  readonly maturityFilter = signal('all');
+  readonly selectedCode = signal<string | null>(null);
+  readonly visibleFeatures = computed(() => {
+    const query = this.search().trim().toLocaleLowerCase('fr');
+    return this.features().filter(({ properties: orchard }) => {
+      const matchesQuery = !query || [orchard.code, orchard.name, orchard.delegation, orchard.mainVariety ?? '']
+        .some(value => value.toLocaleLowerCase('fr').includes(query));
+      const filter = this.maturityFilter();
+      const matchesMaturity = filter === 'all' || (filter === 'unknown'
+        ? orchard.maturityLevel === null || orchard.maturityLevel === undefined
+        : orchard.maturityLevel !== null && orchard.maturityLevel !== undefined &&
+          (filter === 'low' ? orchard.maturityLevel < 3 : filter === 'medium' ? orchard.maturityLevel >= 3 && orchard.maturityLevel < 5 : orchard.maturityLevel >= 5));
+      return matchesQuery && matchesMaturity;
+    });
+  });
+  readonly selectedOrchard = computed(() => this.features().find(f => f.properties.code === this.selectedCode()) ?? null);
 
-  onPositionChange(position: MapPosition): void {
-    this.latitude = position.lat;
-    this.longitude = position.lng;
-    this.locationName = 'Position sélectionnée';
-    this.locationError = '';
-  }
+  constructor() { this.reload(); }
 
-  onLatitudeInput(event: Event): void {
-    this.latitude = Number((event.target as HTMLInputElement).value);
-    this.syncCoordinates();
-  }
-
-  onLongitudeInput(event: Event): void {
-    this.longitude = Number((event.target as HTMLInputElement).value);
-    this.syncCoordinates();
-  }
-
-  centerOnSelected(): void {
-    this.map?.setPosition({ lat: this.latitude, lng: this.longitude });
-  }
-
-  onPositionConfirmed(position: MapPosition): void {
-    this.latitude = position.lat;
-    this.longitude = position.lng;
-    this.showConfirmation = true;
-    window.setTimeout(() => (this.showConfirmation = false), 3500);
-  }
-
-  useMyLocation(): void {
-    if (!navigator.geolocation) {
-      this.locationError = 'La géolocalisation n’est pas disponible sur cet appareil.';
-      return;
-    }
-    this.locating = true;
-    this.locationError = '';
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        this.latitude = coords.latitude;
-        this.longitude = coords.longitude;
-        this.locationName = 'Ma position actuelle';
-        this.locating = false;
-        this.map?.setPosition({ lat: this.latitude, lng: this.longitude });
+  reload(): void {
+    this.loading.set(true);
+    this.loadError.set('');
+    this.orchardMap.loadOrchards().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (collection: OrchardFeatureCollection) => {
+        this.features.set(collection?.features ?? []);
+        this.loading.set(false);
+        if (this.selectedCode() && !this.features().some(f => f.properties.code === this.selectedCode())) this.selectedCode.set(null);
       },
-      () => {
-        this.locationError = 'Position inaccessible. Vérifiez l’autorisation de localisation.';
-        this.locating = false;
+      error: () => {
+        this.loadError.set('Impossible de charger les vergers. Vérifiez la connexion au serveur puis réessayez.');
+        this.loading.set(false);
       },
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
+    });
   }
 
-  confirmPosition(): void {
-    this.map?.confirmSelection();
-  }
+  selectOrchard(code: string): void { this.selectedCode.set(code); }
 
-  private syncCoordinates(): void {
-    this.locationName = 'Coordonnées saisies';
-    this.showConfirmation = false;
-    if (this.latitude >= -90 && this.latitude <= 90 && this.longitude >= -180 && this.longitude <= 180) {
-      this.map?.setPosition({ lat: this.latitude, lng: this.longitude });
-    }
-  }
+  clearFilters(): void { this.search.set(''); this.maturityFilter.set('all'); }
 }

@@ -20,7 +20,7 @@ export const routes: Routes = [
       {
         path: 'carte',
         title: 'Carte des vergers — OliveConnect',
-        canActivate: [roleGuard('FARMER')],
+        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER')],
         loadComponent: () => import('./features/map/position-map.page').then(m => m.PositionMapPage),
       },
       {
