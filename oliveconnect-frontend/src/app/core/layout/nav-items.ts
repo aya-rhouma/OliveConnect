@@ -1,0 +1,30 @@
+import { Role } from '../auth/auth.models';
+
+export interface NavItem {
+  label: string;
+  path: string;
+  /** Rôles qui voient l'entrée ; absent = tous les rôles connectés. */
+  roles?: Role[];
+}
+
+/**
+ * Menu de l'intranet, filtré par rôle dans la coquille (ShellLayout).
+ * Les membres 2 et 3 ajoutent leurs entrées ici, dans la section de leur lot.
+ * Le backend reste l'autorité sur les droits : ce menu évite seulement d'afficher des liens inutiles.
+ */
+export const NAV_ITEMS: NavItem[] = [
+  // Lot 2 : collectes et ressources (chemins déjà utilisés par AuthService.homeUrl)
+  { label: 'Mon espace', path: '/collectes/mes-demandes', roles: ['FARMER'] },
+  { label: 'Demandes', path: '/collectes/demandes', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
+  { label: "Vue du chef d'équipe", path: '/collectes/chef-equipe', roles: ['ADMIN', 'TEAM_LEADER'] },
+  { label: 'Ressources', path: '/collectes/ressources', roles: ['ADMIN', 'LOGISTICS_MANAGER'] },
+
+  // Lot 1 : exploitations, alertes, accès
+  { label: 'Vergers', path: '/vergers', roles: ['ADMIN', 'FARMER', 'COLLECTION_MANAGER'] },
+  { label: 'Alertes', path: '/alertes', roles: ['ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER'] },
+  { label: 'Référentiels', path: '/referentiels', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
+  { label: 'Comptes', path: '/admin/comptes', roles: ['ADMIN'] },
+
+  // Lot 3 : pressoirs, carte, tableau de bord (à compléter par le membre 3)
+  { label: 'Carte', path: '/carte' },
+];

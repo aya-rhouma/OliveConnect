@@ -1,6 +1,8 @@
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/auth/auth.guards';
 
+const comingSoon = () => import('./features/placeholder/coming-soon.page').then(m => m.ComingSoonPage);
+
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'connexion' },
   {
@@ -8,23 +10,62 @@ export const routes: Routes = [
     title: 'Connexion — OliveConnect',
     loadComponent: () => import('./features/authentication/login.page').then(m => m.LoginPage),
   },
+
+  // Intranet : tout ce qui est sous la coquille exige une connexion (T40).
   {
-    path: 'carte',
-    title: 'Carte des vergers — OliveConnect',
-    canActivate: [authGuard, roleGuard('FARMER')],
-    loadComponent: () => import('./features/map/position-map.page').then(m => m.PositionMapPage),
-  },
-  // Lot 2 : collectes et ressources (écrans T44 à T57 à venir)
-  {
-    path: 'collectes',
+    path: '',
     canActivate: [authGuard],
+    loadComponent: () => import('./core/layout/shell.layout').then(m => m.ShellLayout),
     children: [
       {
-        path: '**',
-        title: 'Collectes — OliveConnect',
-        loadComponent: () => import('./features/collectes/collectes-home.page').then(m => m.CollectesHomePage),
+        path: 'carte',
+        title: 'Carte des vergers — OliveConnect',
+        loadComponent: () => import('./features/map/position-map.page').then(m => m.PositionMapPage),
+      },
+
+      // Lot 2 : collectes et ressources (écrans T44 à T57 à venir)
+      {
+        path: 'collectes',
+        children: [
+          {
+            path: '**',
+            title: 'Collectes — OliveConnect',
+            loadComponent: () => import('./features/collectes/collectes-home.page').then(m => m.CollectesHomePage),
+          },
+        ],
+      },
+
+      // Lot 1 : écrans T47, T51, T54, T56 (provisoires jusqu'à leur écriture)
+      {
+        path: 'vergers',
+        title: 'Vergers — OliveConnect',
+        data: { titre: 'Vergers' },
+        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER')],
+        loadComponent: comingSoon,
+      },
+      {
+        path: 'alertes',
+        title: 'Alertes — OliveConnect',
+        data: { titre: 'Alertes' },
+        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER')],
+        loadComponent: comingSoon,
+      },
+      {
+        path: 'referentiels',
+        title: 'Référentiels — OliveConnect',
+        data: { titre: 'Référentiels et statistiques' },
+        canActivate: [roleGuard('ADMIN', 'COLLECTION_MANAGER')],
+        loadComponent: comingSoon,
+      },
+      {
+        path: 'admin/comptes',
+        title: 'Comptes — OliveConnect',
+        data: { titre: 'Administration des comptes' },
+        canActivate: [roleGuard('ADMIN')],
+        loadComponent: comingSoon,
       },
     ],
   },
+
   { path: '**', redirectTo: 'connexion' },
 ];
