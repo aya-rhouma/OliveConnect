@@ -229,6 +229,16 @@ oliveconnect.weather.locations=${NASA_POWER_LOCATIONS:SFAX-CENTRE:34.7406:10.760
 
 Le backend importe chaque jour les observations météo NASA POWER à 06:15 (heure de Tunis), pour les sept derniers jours. Les observations existantes sont mises à jour et chaque exécution est enregistrée dans `importJobs` avec la source `NASA_POWER`. Les emplacements sont surchargeables au déploiement avec `NASA_POWER_LOCATIONS`, au format `ID:latitude:longitude;ID2:latitude:longitude`. L'horaire est personnalisable avec `NASA_POWER_IMPORT_CRON` (syntaxe cron Spring à six champs). Le service utilise l'API NASA POWER Daily Point de la communauté Agriculture et mappe T2M, T2M_MAX, T2M_MIN, PRECTOTCORR, RH2M et WS2M vers `weatherObservations`.
 
+Les imports opérationnels quotidiens sont configurables avec `OPERATIONAL_IMPORT_CRON` (défaut : 06:30, heure de Tunis), `MATURITY_IMPORT_FILE` et `PRESS_CAPACITY_IMPORT_FILE`. Les fichiers sont des CSV UTF-8 avec en-tête `orchardCode,maturityLevel` (maturité de 0 à 7) ou `pressCode,availableCapacityKg`. Les codes identifient respectivement un verger ou un pressoir existant. Les lignes invalides, maturités hors plage, capacités négatives ou supérieures à `capacityKg` sont rejetées; chaque flux produit son propre journal `importJobs` (`ORCHARD_MATURITY` ou `PRESS_CAPACITY`). Les deux chemins de fichier sont facultatifs.
+
+Les mêmes mappers sont accessibles manuellement en multipart avec `POST /api/imports/orchard-maturity` et `POST /api/imports/press-capacity`, chacun avec un champ `file` contenant le CSV.
+
+### Indicateurs du tableau de bord
+
+`GET /api/dashboard` renvoie les nombres de demandes de récolte (en attente et terminées), leur quantité estimée, les tournées (actives et terminées), le nombre de pesées, le poids net total et les alertes ouvertes. Les valeurs sont calculées directement dans MongoDB par pipelines d'agrégation sur `harvestRequests`, `tours`, `weighings` et `alerts`. L'accès est réservé aux rôles `ADMIN`, `COLLECTION_MANAGER` et `LOGISTICS_MANAGER`.
+
+Pour exécuter le test MockMvc de ces indicateurs depuis la racine du dépôt : `.\mvnw.cmd -f oliveconnect-backend\pom.xml -Dtest=DashboardMockMvcTests test`. MongoDB doit être accessible sur `localhost:27017` (ou configuré par `OLIVECONNECT_TEST_MONGO_URI`); le test utilise la base `oliveconnect_test`.
+
 ### Import des statistiques agricoles Open Data
 
 Le catalogue national CKAN `catalog.data.gov.tn` publie des jeux agricoles CSV dont les noms de colonnes varient selon le jeu. Pour importer une ressource CSV, envoyer `POST /api/imports/agriculture-statistics/open-data` en `multipart/form-data` avec `file` (le CSV), `mapping` (JSON) et, facultativement, `triggeredBy`. `mapping` contient `dataset` (identifiant ou titre CKAN), `columns` (correspondance modèle -> en-tête CSV pour `territory`, `territoryLevel`, `indicator`, `year` et `value`) et `unit` (unité commune facultative). La provenance et la source sont définies automatiquement à `OPEN_DATA_TN`. Les lignes sont validées puis insérées ou mises à jour par jeu, territoire, indicateur et année. Le résultat et les erreurs sont consultables via l'API d'historique des imports.
