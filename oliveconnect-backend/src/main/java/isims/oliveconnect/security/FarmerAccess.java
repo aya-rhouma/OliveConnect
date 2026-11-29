@@ -7,8 +7,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
-import java.util.Objects;
-
 /**
  * Contrôle d'accès par farmerId, À UTILISER PAR LES TROIS LOTS.
  * Règle : un agriculteur (rôle FARMER) ne voit et ne modifie que ses propres données ;
@@ -36,16 +34,25 @@ public class FarmerAccess {
         return currentUser().role() == Role.FARMER;
     }
 
-    /** farmerId imposé pour un agriculteur, null pour le personnel (aucune restriction). */
+    /**
+     * farmerId imposé pour un agriculteur, null pour le personnel (aucune restriction).
+     * Un compte FARMER sans farmerId est refusé : sans cela il serait traité comme du personnel.
+     */
     public ObjectId restrictedFarmerId() {
         AuthUser user = currentUser();
-        return user.role() == Role.FARMER ? user.farmerId() : null;
+        if (user.role() != Role.FARMER) {
+            return null;
+        }
+        if (user.farmerId() == null) {
+            throw new AccessDeniedException("Compte agriculteur sans agriculteur associé");
+        }
+        return user.farmerId();
     }
 
     /** Lève une AccessDeniedException (HTTP 403) si un agriculteur vise les données d'un autre. */
     public void assertCanAccessFarmer(ObjectId farmerId) {
-        AuthUser user = currentUser();
-        if (user.role() == Role.FARMER && !Objects.equals(user.farmerId(), farmerId)) {
+        ObjectId only = restrictedFarmerId();
+        if (only != null && !only.equals(farmerId)) {
             throw new AccessDeniedException("Accès refusé : ressource d'un autre agriculteur");
         }
     }

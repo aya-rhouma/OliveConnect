@@ -21,6 +21,8 @@ public interface AlertRepository extends MongoRepository<Alert, ObjectId> {
 
     Page<Alert> findByStatus(AlertStatus status, Pageable pageable);
 
+    Page<Alert> findByFarmerIdAndStatus(ObjectId farmerId, AlertStatus status, Pageable pageable);
+
     boolean existsByFarmerId(ObjectId farmerId);
 
     boolean existsByOrchardId(ObjectId orchardId);
