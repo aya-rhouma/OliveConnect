@@ -16,7 +16,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Lot 2 : collectes et ressources (chemins déjà utilisés par AuthService.homeUrl)
   { label: 'Mon espace', path: '/collectes/mes-demandes', roles: ['FARMER'] },
   { label: 'Demandes', path: '/collectes/demandes', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
-  { label: "Vue du chef d'équipe", path: '/collectes/chef-equipe', roles: ['ADMIN', 'TEAM_LEADER'] },
+  { label: "Vue équipe", path: '/collectes/chef-equipe', roles: ['ADMIN', 'TEAM_LEADER'] },
   { label: 'Ressources', path: '/collectes/ressources', roles: ['ADMIN', 'LOGISTICS_MANAGER'] },
 
   // Lot 1 : exploitations, alertes, accès
@@ -25,7 +25,8 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Référentiels', path: '/referentiels', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
   { label: 'Comptes', path: '/admin/comptes', roles: ['ADMIN'] },
 
-  // Lot 3 : pressoirs, carte, tableau de bord (à compléter par le membre 3)
+  // Lot 3 : pressoirs, carte, tableau de bord
+  { label: 'Capacité pressoirs', path: '/pressoirs/capacite', roles: ['ADMIN', 'PRESS_MANAGER'] },
   { label: 'Carte', path: '/carte' },
   { label: 'Pesées', path: '/pesees', roles: ['FARMER'] },
 ];

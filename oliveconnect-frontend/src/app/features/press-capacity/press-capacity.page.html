@@ -1,0 +1,77 @@
+<main class="page">
+  <header class="heading-row">
+    <div>
+      <p class="eyebrow">GESTION DES PRESSOIRS</p>
+      <h1>Capacité des pressoirs</h1>
+      <p class="intro">Suivez la capacité de traitement et mettez à jour les disponibilités de chaque site.</p>
+    </div>
+    <button class="secondary-button" type="button" (click)="load()" [disabled]="loading()">
+      {{ loading() ? 'Actualisation…' : '↻ Actualiser' }}
+    </button>
+  </header>
+
+  @if (loadError()) { <p class="message error" role="alert">{{ loadError() }}</p> }
+  @if (saveError()) { <p class="message error" role="alert">{{ saveError() }}</p> }
+  @if (success()) { <p class="message success" role="status">{{ success() }}</p> }
+
+  <section class="summary" aria-label="Résumé des capacités">
+    <article class="summary-card"><span>Capacité totale</span><strong>{{ totalCapacity() | number:'1.0-0' }} <small>kg</small></strong></article>
+    <article class="summary-card"><span>Capacité disponible</span><strong>{{ availableCapacity() | number:'1.0-0' }} <small>kg</small></strong></article>
+    <article class="summary-card"><span>Pressoirs en activité</span><strong>{{ activeCount() }} <small>/ {{ presses().length }}</small></strong></article>
+  </section>
+
+  <section class="list-card" aria-labelledby="press-list-title">
+    <div class="list-heading">
+      <div><h2 id="press-list-title">Sites de traitement</h2><p>La capacité disponible ne peut pas dépasser la capacité totale.</p></div>
+      <label class="filter">Filtrer
+        <select [value]="filter()" (change)="filter.set($any($event.target).value)">
+          <option value="ALL">Tous les statuts</option>
+          <option value="ACTIVE">En activité</option>
+          <option value="MAINTENANCE">En maintenance</option>
+          <option value="INACTIVE">Inactifs</option>
+        </select>
+      </label>
+    </div>
+
+    @if (loading() && !presses().length) {
+      <div class="empty-state" role="status">Chargement des pressoirs…</div>
+    } @else if (!loading() && !presses().length && !loadError()) {
+      <div class="empty-state"><span class="empty-icon">◉</span><h3>Aucun pressoir enregistré</h3><p>Les pressoirs apparaîtront ici dès qu’ils seront ajoutés au référentiel.</p></div>
+    } @else if (!filteredPresses().length) {
+      <div class="empty-state">Aucun pressoir ne correspond à ce filtre.</div>
+    } @else {
+      <div class="press-grid">
+        @for (press of filteredPresses(); track press.code) {
+          <article class="press-card">
+            <div class="press-title">
+              <span class="press-icon" aria-hidden="true">◉</span>
+              <div><h3>{{ press.name }}</h3><p>{{ press.code }}</p></div>
+              <span class="status" [class]="'status ' + press.status.toLowerCase()">{{ statusLabel(press.status) }}</span>
+            </div>
+            <div class="capacity-values">
+              <div><span>Capacité totale</span><strong>{{ press.capacityKg | number:'1.0-0' }} kg</strong></div>
+              <div><span>Disponible</span><strong>{{ press.availableCapacityKg | number:'1.0-0' }} kg</strong></div>
+            </div>
+            <div class="capacity-bar" role="progressbar" [attr.aria-valuenow]="utilization(press)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Capacité disponible de ' + press.name">
+              <span [style.width.%]="utilization(press)"></span>
+            </div>
+            <p class="capacity-caption">{{ utilization(press) | number:'1.0-0' }} % disponible</p>
+            <div class="update-row">
+              <label [for]="'available-' + press.code">Ajuster la disponibilité <span>(kg)</span></label>
+              <div class="input-action">
+                <input [id]="'available-' + press.code" type="number" min="0" [max]="press.capacityKg" step="1"
+                  [value]="drafts()[press.code]" (input)="setDraft(press.code, $any($event.target).value)"
+                  [disabled]="savingCode() === press.code" />
+                <button class="primary-button" type="button" (click)="save(press)"
+                  [disabled]="savingCode() === press.code || drafts()[press.code] === press.availableCapacityKg">
+                  {{ savingCode() === press.code ? 'Enregistrement…' : 'Enregistrer' }}
+                </button>
+              </div>
+            </div>
+            @if (press.updatedAt) { <p class="updated-at">Mis à jour le {{ press.updatedAt | date:'dd/MM/yyyy à HH:mm' }}</p> }
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>
