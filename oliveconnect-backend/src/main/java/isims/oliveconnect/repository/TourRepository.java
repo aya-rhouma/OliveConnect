@@ -32,4 +32,7 @@ public interface TourRepository extends MongoRepository<Tour, String> {
 
     /** Une ressource déjà utilisée dans une tournée ne peut plus être supprimée (historique). */
     boolean existsByResourceIdsContaining(String resourceId);
+
+    /** Un pressoir déjà affecté à une tournée conserve sa référence historique. */
+    boolean existsByPressId(String pressId);
 }

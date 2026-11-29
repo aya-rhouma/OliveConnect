@@ -1,0 +1,64 @@
+<main class="farmer-space">
+  <header class="topbar">
+    <a class="brand" routerLink="/collectes/mes-demandes" aria-label="OliveConnect, espace agriculteur">OliveConnect</a>
+    <nav aria-label="Navigation de l’espace agriculteur">
+      <a routerLink="/collectes/mes-demandes">Mon espace</a>
+      <a class="active" routerLink="/carte" aria-current="page">Carte des vergers</a>
+    </nav>
+    <div class="account">
+      <span>{{ auth.user()?.fullName }}</span>
+      <button type="button" (click)="auth.logout()">Se déconnecter</button>
+    </div>
+  </header>
+
+  <section class="page-content" aria-labelledby="page-title">
+    <div class="heading-row">
+      <div>
+        <p class="eyebrow">ESPACE AGRICULTEUR</p>
+        <h1 id="page-title">Carte des vergers</h1>
+        <p class="intro">Choisissez la position de votre parcelle en déplaçant le marqueur ou en saisissant ses coordonnées.</p>
+      </div>
+      <span class="map-status"><i></i> OpenStreetMap</span>
+    </div>
+
+    <div class="map-layout">
+      <section class="map-card" aria-label="Carte interactive de Sfax">
+        <div class="map-toolbar">
+          <div><strong>Région de Sfax</strong><small>Tunisie · 34,74° N, 10,76° E</small></div>
+          <button class="secondary-button" type="button" (click)="centerOnSelected()">Recentrer</button>
+        </div>
+        <app-position-map class="map-canvas" [position]="{ lat: latitude, lng: longitude }" (positionChange)="onPositionChange($event)" (positionConfirmed)="onPositionConfirmed($event)"></app-position-map>
+        <p class="map-hint">Cliquez sur la carte ou faites glisser le marqueur pour choisir un emplacement.</p>
+      </section>
+
+      <aside class="selection-card" aria-labelledby="selection-title">
+        <h2 id="selection-title">Choisir une position</h2>
+        <p class="card-intro">Coordonnées GPS de votre parcelle.</p>
+
+        <label class="coordinate-field">
+          <span>Latitude</span>
+          <input type="number" step="any" min="-90" max="90" [value]="latitude" (input)="onLatitudeInput($event)" aria-label="Latitude" />
+        </label>
+        <label class="coordinate-field">
+          <span>Longitude</span>
+          <input type="number" step="any" min="-180" max="180" [value]="longitude" (input)="onLongitudeInput($event)" aria-label="Longitude" />
+        </label>
+
+        <button class="secondary-button location-button" type="button" (click)="useMyLocation()" [disabled]="locating">
+          {{ locating ? 'Localisation…' : 'Utiliser ma position actuelle' }}
+        </button>
+        @if (locationError) { <p class="error-message" role="alert">{{ locationError }}</p> }
+
+        <div class="location-summary">
+          <strong>{{ locationName }}</strong>
+          <span>{{ latitude | number:'1.5-5' }}° N, {{ longitude | number:'1.5-5' }}° E</span>
+        </div>
+        <button class="primary-button" type="button" (click)="confirmPosition()">Confirmer cette position</button>
+      </aside>
+    </div>
+
+    @if (showConfirmation) {
+      <p class="confirmation" role="status">Position confirmée : {{ latitude | number:'1.5-5' }}, {{ longitude | number:'1.5-5' }}</p>
+    }
+  </section>
+</main>

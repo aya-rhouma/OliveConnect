@@ -3,6 +3,7 @@ package isims.oliveconnect.controller;
 import isims.oliveconnect.dto.ImportJobDto;
 import isims.oliveconnect.dto.OpenDataImportMappingDto;
 import isims.oliveconnect.service.AgricultureStatisticImportService;
+import isims.oliveconnect.service.DailyOperationalImportService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,15 +23,27 @@ import java.util.List;
 @RequestMapping("/api/imports")
 public class ImportController {
     private final AgricultureStatisticImportService importService;
+    private final DailyOperationalImportService operationalImportService;
 
-    public ImportController(AgricultureStatisticImportService importService) {
+    public ImportController(AgricultureStatisticImportService importService, DailyOperationalImportService operationalImportService) {
         this.importService = importService;
+        this.operationalImportService = operationalImportService;
     }
 
     @PostMapping(value = "/agriculture-statistics", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ImportJobDto> importAgricultureStatistics(@RequestParam("file") MultipartFile file,
                                                                     @RequestParam(required = false) String triggeredBy) {
         return ResponseEntity.status(HttpStatus.CREATED).body(importService.importCsv(file, triggeredBy));
+    }
+
+    @PostMapping(value = "/orchard-maturity", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ImportJobDto> importOrchardMaturity(@RequestParam("file") MultipartFile file) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(operationalImportService.importMaturity(file));
+    }
+
+    @PostMapping(value = "/press-capacity", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ImportJobDto> importPressCapacity(@RequestParam("file") MultipartFile file) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(operationalImportService.importPressCapacity(file));
     }
 
     @PostMapping(value = "/agriculture-statistics/open-data", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

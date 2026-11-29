@@ -9,6 +9,7 @@ import java.util.Optional;
 public interface WeighingRepository extends MongoRepository<Weighing, String> {
     Optional<Weighing> findByCode(String code);
     boolean existsByCode(String code);
+    boolean existsByPressId(String pressId);
     List<Weighing> findByTourIdOrderByReceivedAtDesc(String tourId);
     List<Weighing> findByOrchardIdOrderByReceivedAtDesc(String orchardId);
     List<Weighing> findByPressIdOrderByReceivedAtDesc(String pressId);

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/auth/auth.guards';
+import { authGuard, roleGuard } from './core/auth/auth.guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'connexion' },
@@ -7,6 +7,12 @@ export const routes: Routes = [
     path: 'connexion',
     title: 'Connexion — OliveConnect',
     loadComponent: () => import('./features/authentication/login.page').then(m => m.LoginPage),
+  },
+  {
+    path: 'carte',
+    title: 'Carte des vergers — OliveConnect',
+    canActivate: [authGuard, roleGuard('FARMER')],
+    loadComponent: () => import('./features/map/position-map.page').then(m => m.PositionMapPage),
   },
   // Lot 2 : collectes et ressources (écrans T44 à T57 à venir)
   {
