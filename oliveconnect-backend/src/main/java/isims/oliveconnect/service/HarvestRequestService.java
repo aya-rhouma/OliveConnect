@@ -141,6 +141,9 @@ public class HarvestRequestService {
         if (target == HarvestRequestStatus.VALIDATED && !manager) {
             throw new AccessDeniedException("Seul le responsable de collecte valide une demande");
         }
+        if (target == HarvestRequestStatus.VALIDATED && r.getStatus() != HarvestRequestStatus.DECLARED) {
+            throw new BusinessRuleException("La demande " + code + " est dans une tournée : le retour à VALIDATED passe par la tournée");
+        }
         if (target == HarvestRequestStatus.CANCELLED) {
             if (!manager && !actor.isFarmer()) {
                 throw new AccessDeniedException("Annulation réservée à l'agriculteur ou au responsable de collecte");
@@ -150,27 +153,51 @@ public class HarvestRequestService {
             }
         }
 
+        boolean validated = target == HarvestRequestStatus.VALIDATED;
+        HarvestRequest saved = apply(r, target, actor, dto.comment(),
+                validated ? "Demande validée" : "Demande annulée",
+                "Votre demande %s du %s est %s.".formatted(r.getCode(), r.getDesiredDate().format(DAY),
+                        validated ? "validée par le responsable de collecte" : "annulée"));
+        return toDtos(List.of(saved)).getFirst();
+    }
+
+    /**
+     * Transition décidée par une tournée (T34) : planification, début de collecte, arrêt fait ou
+     * sauté, annulation de la tournée. Met à jour {@code tourId}, l'historique, operationHistory et
+     * prévient l'agriculteur si {@code farmerMessage} est fourni. @Version protège contre une
+     * modification concurrente de la demande.
+     */
+    public HarvestRequest applyTourTransition(HarvestRequest r, HarvestRequestStatus target, String tourId,
+                                              AppUser actor, String farmerTitle, String farmerMessage) {
+        if (!r.getStatus().canTransitionTo(target)) {
+            throw new BusinessRuleException("Passage de " + r.getStatus() + " à " + target + " impossible pour " + r.getCode());
+        }
+        r.setTourId(tourId);
+        return apply(r, target, actor, null, farmerTitle, farmerMessage);
+    }
+
+    /** Historique, sauvegarde (@Version), operationHistory et notification de l'agriculteur. */
+    private HarvestRequest apply(HarvestRequest r, HarvestRequestStatus target, AppUser actor, String comment,
+                                 String farmerTitle, String farmerMessage) {
         HarvestRequestStatus from = r.getStatus();
         r.setStatus(target);
         Instant now = now();
         r.setUpdatedAt(now);
-        if (dto.comment() != null && !dto.comment().isBlank()) r.setComment(dto.comment().trim());
+        if (comment != null && !comment.isBlank()) r.setComment(comment.trim());
         List<HarvestRequest.StatusChange> h = r.getStatusHistory();
         h.add(new HarvestRequest.StatusChange(target, now, actor.id()));
         if (h.size() > MAX_HISTORY) h.subList(0, h.size() - MAX_HISTORY).clear();
-        HarvestRequest saved = requests.save(r); // @Version : refuse aussi une course entre find et save
+        HarvestRequest saved = requests.save(r); // @Version : refuse une modification concurrente
 
         record(actor, "HARVEST_REQUEST_STATUS_CHANGED", saved, Map.of("from", from.name(), "to", target.name()));
         // l'agriculteur est prévenu de tout changement qu'il n'a pas fait lui-même
-        if (!Objects.equals(actor.farmerId(), saved.getFarmerId())) {
+        if (farmerMessage != null && !Objects.equals(actor.farmerId(), saved.getFarmerId())) {
             notifications.notifyFarmer(saved.getFarmerId(), new NotificationRequest(NotificationType.REQUEST_STATUS_CHANGED,
-                    target == HarvestRequestStatus.VALIDATED ? "Demande validée" : "Demande annulée",
-                    "Votre demande %s du %s est %s.".formatted(saved.getCode(), saved.getDesiredDate().format(DAY),
-                            target == HarvestRequestStatus.VALIDATED ? "validée par le responsable de collecte" : "annulée"),
-                    "harvestRequests", saved.getId(), saved.getCode()));
+                    farmerTitle, farmerMessage, "harvestRequests", saved.getId(), saved.getCode()));
         }
-        return toDtos(List.of(saved)).getFirst();
+        return saved;
     }
+
 
     // ---------------------------------------------------------------- lecture
 
