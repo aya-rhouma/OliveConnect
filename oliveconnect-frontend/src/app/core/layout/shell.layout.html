@@ -9,6 +9,9 @@
 
     <nav id="main-nav" aria-label="Navigation principale" [class.open]="menuOpen()">
       @for (item of items(); track item.path) {
+        @if (item.path === '/referentiels') {
+          <span class="nav-line-break" aria-hidden="true"></span>
+        }
         <a [routerLink]="item.path" routerLinkActive="active" (click)="menuOpen.set(false)">{{ item.label }}</a>
       }
     </nav>

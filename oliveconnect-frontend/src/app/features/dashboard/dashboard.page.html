@@ -1,0 +1,65 @@
+<section class="page">
+  <header class="heading">
+    <div>
+      <p class="eyebrow">VUE D’ENSEMBLE</p>
+      <h1>Tableau de bord</h1>
+      <p class="intro">Suivez l’activité des collectes, des tournées et des pesées.</p>
+    </div>
+    <button type="button" class="btn btn-secondary refresh" [disabled]="loading()" (click)="load()">
+      {{ loading() ? 'Actualisation…' : 'Actualiser' }}
+    </button>
+  </header>
+
+  @if (error(); as message) {
+    <div class="error card" role="alert">
+      <p>{{ message }}</p>
+      <button type="button" class="btn btn-secondary" (click)="load()">Réessayer</button>
+    </div>
+  } @else if (loading() && !indicators()) {
+    <p class="state card" role="status">Chargement des indicateurs…</p>
+  } @else if (indicators(); as data) {
+    <div class="metrics">
+      <article class="metric card">
+        <span class="metric-icon">◷</span><p>Demandes de collecte</p>
+        <strong>{{ data.harvestRequestCount }}</strong>
+        <small>{{ data.pendingHarvestRequestCount }} en attente · {{ data.completedHarvestRequestCount }} terminées</small>
+      </article>
+      <article class="metric card">
+        <span class="metric-icon">↗</span><p>Quantité estimée</p>
+        <strong>{{ data.estimatedHarvestKg / 1000 | number:'1.0-1' }} <em>t</em></strong>
+        <small>Volume déclaré pour les demandes</small>
+      </article>
+      <article class="metric card">
+        <span class="metric-icon">⌁</span><p>Tournées</p>
+        <strong>{{ data.tourCount }}</strong>
+        <small>{{ data.activeTourCount }} en cours · {{ data.completedTourCount }} terminées</small>
+      </article>
+      <article class="metric card">
+        <span class="metric-icon">⚖</span><p>Pesées enregistrées</p>
+        <strong>{{ data.weighingCount }}</strong>
+        <small>{{ data.netWeightKg / 1000 | number:'1.0-1' }} t nettes pesées</small>
+      </article>
+      <article class="metric card alert-metric">
+        <span class="metric-icon">!</span><p>Alertes ouvertes</p>
+        <strong>{{ data.openAlertCount }}</strong>
+        <small>À suivre</small>
+      </article>
+    </div>
+
+    <div class="charts">
+      <article class="card chart-card">
+        <h2>État des demandes</h2>
+        <p>Demandes en attente et terminées</p>
+        <app-chart type="bar" [labels]="harvestLabels" [series]="harvestSeries()"
+          description="Nombre de demandes de collecte en attente et terminées" />
+      </article>
+      <article class="card chart-card">
+        <h2>État des tournées</h2>
+        <p>Tournées en cours et terminées</p>
+        <app-chart type="doughnut" [labels]="tourLabels" [series]="tourSeries()"
+          description="Répartition des tournées en cours et terminées" />
+      </article>
+    </div>
+    <p class="footnote">Les indicateurs présentent les données globales disponibles.</p>
+  }
+</section>
