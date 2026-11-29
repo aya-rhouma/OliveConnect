@@ -18,7 +18,10 @@ import { AuthService } from '../../core/auth/auth.service';
         @if (user.role === 'FARMER') {
           <a class="map-link" routerLink="/carte">Ouvrir la carte des vergers</a>
         }
-        <p class="hint">Les écrans du lot 2 (demandes, tournées, ressources) arrivent ici.</p>
+        @if (user.role !== 'FARMER') {
+          <a class="map-link" routerLink="/pesees">Saisir une pesée</a>
+        }
+        <p class="hint">Accédez aux outils de suivi des collectes et des pesées.</p>
         <button type="button" (click)="auth.logout()">Se déconnecter</button>
       }
     </main>

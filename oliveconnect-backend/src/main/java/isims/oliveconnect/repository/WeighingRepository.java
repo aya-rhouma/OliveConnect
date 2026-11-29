@@ -13,4 +13,5 @@ public interface WeighingRepository extends MongoRepository<Weighing, String> {
     List<Weighing> findByTourIdOrderByReceivedAtDesc(String tourId);
     List<Weighing> findByOrchardIdOrderByReceivedAtDesc(String orchardId);
     List<Weighing> findByPressIdOrderByReceivedAtDesc(String pressId);
+    List<Weighing> findByFarmerIdOrderByReceivedAtDesc(String farmerId);
 }
