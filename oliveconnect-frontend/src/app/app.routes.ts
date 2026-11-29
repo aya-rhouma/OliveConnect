@@ -18,6 +18,12 @@ export const routes: Routes = [
     loadComponent: () => import('./core/layout/shell.layout').then(m => m.ShellLayout),
     children: [
       {
+        path: 'tableau-de-bord',
+        title: 'Tableau de bord — OliveConnect',
+        canActivate: [roleGuard('ADMIN', 'COLLECTION_MANAGER', 'LOGISTICS_MANAGER')],
+        loadComponent: () => import('./features/dashboard/dashboard.page').then(m => m.DashboardPage),
+      },
+      {
         path: 'carte',
         title: 'Carte des vergers — OliveConnect',
         canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER')],

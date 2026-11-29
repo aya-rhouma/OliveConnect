@@ -13,6 +13,7 @@ export interface NavItem {
  * Le backend reste l'autorité sur les droits : ce menu évite seulement d'afficher des liens inutiles.
  */
 export const NAV_ITEMS: NavItem[] = [
+  { label: 'Dashboard', path: '/tableau-de-bord', roles: ['ADMIN', 'COLLECTION_MANAGER', 'LOGISTICS_MANAGER'] },
   // Lot 2 : collectes et ressources (chemins déjà utilisés par AuthService.homeUrl)
   { label: 'Mon espace', path: '/collectes/mes-demandes', roles: ['FARMER'] },
   { label: 'Demandes', path: '/collectes/demandes', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
