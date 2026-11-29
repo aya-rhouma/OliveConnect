@@ -1,5 +1,6 @@
 package isims.oliveconnect.service;
 
+import isims.oliveconnect.dto.ResourceCalendarDto;
 import isims.oliveconnect.dto.ResourceCreateDto;
 import isims.oliveconnect.dto.ResourceDto;
 import isims.oliveconnect.dto.ResourceUpdateDto;
@@ -61,6 +62,38 @@ public class ResourceService {
 
     public ResourceDto get(String code) {
         return toDto(find(code));
+    }
+
+    /**
+     * Calendrier des tournées par ressource (T37) sur une période de 3 mois au plus : une ligne par
+     * ressource (filtrable par type), avec ses jours de tournée. Une seule requête sur les tournées.
+     */
+    public List<ResourceCalendarDto> calendar(LocalDate from, LocalDate to, ResourceType type) {
+        checkPeriod(from, to);
+        List<Tour> period = tours.findByDateBetweenOrderByDateAsc(from.minusDays(1), to.plusDays(1)); // bornes exclues
+        List<Resource> rows = type == null ? resources.findAllByOrderByCodeAsc() : resources.findByTypeOrderByCodeAsc(type);
+        return rows.stream().map(r -> calendarRow(r, period)).toList();
+    }
+
+    /** Calendrier d'une seule ressource (index {resourceIds, date}). */
+    public ResourceCalendarDto calendarOf(String code, LocalDate from, LocalDate to) {
+        checkPeriod(from, to);
+        Resource r = find(code);
+        return calendarRow(r, tours.findByResourceIdsContainingAndDateBetweenOrderByDateAsc(
+                r.getId(), from.minusDays(1), to.plusDays(1)));
+    }
+
+    private static ResourceCalendarDto calendarRow(Resource r, List<Tour> candidates) {
+        List<ResourceCalendarDto.Booking> bookings = candidates.stream()
+                .filter(t -> t.getStatus() != TourStatus.CANCELLED && t.getResourceIds().contains(r.getId()))
+                .map(t -> new ResourceCalendarDto.Booking(t.getDate(), t.getCode(), t.getStatus(), t.getStops().size()))
+                .toList();
+        return new ResourceCalendarDto(r.getCode(), r.getName(), r.getType(), r.getStatus(), bookings);
+    }
+
+    private static void checkPeriod(LocalDate from, LocalDate to) {
+        if (to.isBefore(from)) throw new IllegalArgumentException("La date de fin précède la date de début");
+        if (ChronoUnit.DAYS.between(from, to) > 92) throw new IllegalArgumentException("Période limitée à 3 mois");
     }
 
     /**

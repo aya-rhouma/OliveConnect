@@ -1,5 +1,6 @@
 package isims.oliveconnect.controller;
 
+import isims.oliveconnect.dto.ResourceCalendarDto;
 import isims.oliveconnect.dto.ResourceCreateDto;
 import isims.oliveconnect.dto.ResourceDto;
 import isims.oliveconnect.dto.ResourceUpdateDto;
@@ -52,9 +53,25 @@ public class ResourceController {
         return service.availableOn(date, type);
     }
 
+    /** Calendrier des tournées de toutes les ressources (composant calendrier, T41). */
+    @GetMapping("/calendar")
+    public List<ResourceCalendarDto> calendar(@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                              @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
+                                              @RequestParam(required = false) ResourceType type) {
+        return service.calendar(from, to, type);
+    }
+
     @GetMapping("/{code}")
     public ResourceDto get(@PathVariable String code) {
         return service.get(code);
+    }
+
+    /** Calendrier d'une ressource. */
+    @GetMapping("/{code}/calendar")
+    public ResourceCalendarDto calendarOf(@PathVariable String code,
+                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                          @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return service.calendarOf(code, from, to);
     }
 
     @PostMapping
