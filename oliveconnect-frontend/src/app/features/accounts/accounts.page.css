@@ -1,0 +1,17 @@
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.toolbar .search { flex: 1 1 260px; padding: 9px 12px; border: 1px solid #cfcfcf; border-radius: 8px; font: inherit; }
+.notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--oc-border); border-radius: 8px; background: var(--oc-soft); color: var(--oc-olive); }
+.muted { color: var(--oc-muted); }
+.block { display: block; }
+.table-wrap { overflow-x: auto; }
+.actions { display: flex; gap: 8px; white-space: nowrap; }
+.is-disabled td { opacity: .6; }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #e1efd8; color: #2f5a1f; font-size: .82rem; font-weight: 600; }
+.badge[data-enabled='false'] { background: #eee; color: #666; }
+.form { margin-bottom: 18px; }
+.form h2 { margin: 0 0 14px; color: var(--oc-olive); font-size: 1.25rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 14px; align-items: end; }
+.check { display: flex; align-items: center; gap: 8px; margin-bottom: 13px; font-weight: 600; color: #4c5144; }
+.form .actions { margin-top: 12px; }
+.ng-invalid.ng-touched:not(form) { border-color: var(--oc-error) !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -89,14 +89,14 @@ export const routes: Routes = [
         title: 'Référentiels — OliveConnect',
         data: { titre: 'Référentiels et statistiques' },
         canActivate: [roleGuard('ADMIN', 'COLLECTION_MANAGER')],
-        loadComponent: comingSoon,
+                loadComponent: () => import('./features/reference/reference.page').then(m => m.ReferencePage),
       },
       {
         path: 'admin/comptes',
         title: 'Comptes — OliveConnect',
         data: { titre: 'Administration des comptes' },
         canActivate: [roleGuard('ADMIN')],
-        loadComponent: comingSoon,
+                loadComponent: () => import('./features/accounts/accounts.page').then(m => m.AccountsPage),
       },
             {
         path: 'demo-graphiques',
