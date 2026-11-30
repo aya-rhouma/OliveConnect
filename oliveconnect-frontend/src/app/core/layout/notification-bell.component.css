@@ -1,0 +1,128 @@
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--oc-border);
+  border-radius: 50%;
+  background: var(--oc-surface);
+  color: var(--oc-olive);
+}
+
+.bell:hover {
+  background: var(--oc-soft);
+}
+
+.badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--oc-error);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1000;
+  width: min(360px, calc(100vw - 32px));
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--oc-line);
+  border-radius: 12px;
+  background: var(--oc-surface);
+  box-shadow: 0 10px 30px rgb(42 50 30 / 16%);
+}
+
+.panel header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--oc-line);
+  background: var(--oc-surface);
+}
+
+.link {
+  border: 0;
+  background: none;
+  color: var(--oc-olive);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--oc-line);
+  background: none;
+  text-align: left;
+  color: var(--oc-text);
+}
+
+.item:hover {
+  background: var(--oc-bg);
+}
+
+.item.unread {
+  background: var(--oc-soft);
+  box-shadow: inset 3px 0 0 var(--oc-olive);
+}
+
+.title {
+  font-weight: 700;
+}
+
+.message {
+  color: var(--oc-muted);
+  line-height: 1.4;
+}
+
+time {
+  color: var(--oc-muted);
+  font-size: 0.8rem;
+}
+
+.empty,
+.error-text {
+  margin: 0;
+  padding: 14px;
+  color: var(--oc-muted);
+}
+
+/* Écran étroit : la cloche est à gauche de la barre, le panneau ancré à droite sortirait de l'écran */
+@media (max-width: 700px) {
+  .panel {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}

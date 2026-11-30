@@ -46,6 +46,12 @@ export const routes: Routes = [
         path: 'collectes',
         children: [
           {
+            path: 'mes-demandes',
+            title: 'Mon espace — OliveConnect',
+            canActivate: [roleGuard('FARMER')],
+            loadComponent: () => import('./features/harvest-requests/my-requests.page').then(m => m.MyRequestsPage),
+          },
+          {
             path: '**',
             title: 'Collectes — OliveConnect',
             loadComponent: () => import('./features/collectes/collectes-home.page').then(m => m.CollectesHomePage),

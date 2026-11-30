@@ -1,0 +1,42 @@
+<button type="button" class="bell" (click)="toggle()" aria-haspopup="true" [attr.aria-expanded]="open()"
+        [attr.aria-label]="notifications.unread() ? notifications.unread() + ' notification(s) non lue(s)' : 'Notifications'">
+  <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20">
+    <path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22Zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2Z"
+          fill="currentColor" />
+  </svg>
+  @if (notifications.unread() > 0) {
+    <span class="badge">{{ notifications.unread() > 99 ? '99+' : notifications.unread() }}</span>
+  }
+</button>
+
+@if (open()) {
+  <section class="panel" aria-label="Notifications">
+    <header>
+      <strong>Notifications</strong>
+      @if (notifications.unread() > 0) {
+        <button type="button" class="link" (click)="markAll()">Tout marquer comme lu</button>
+      }
+    </header>
+
+    @if (error(); as message) {
+      <p class="error-text">{{ message }}</p>
+    }
+    @if (loading()) {
+      <p class="empty">Chargement…</p>
+    } @else {
+      <ul>
+        @for (n of items(); track n.id) {
+          <li>
+            <button type="button" class="item" [class.unread]="!n.read" (click)="openItem(n)">
+              <span class="title">{{ n.title }}</span>
+              <span class="message">{{ n.message }}</span>
+              <time [attr.datetime]="n.createdAt">{{ n.createdAt | date: 'dd/MM HH:mm' }}</time>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">Aucune notification.</li>
+        }
+      </ul>
+    }
+  </section>
+}

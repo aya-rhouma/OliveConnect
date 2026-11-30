@@ -3,11 +3,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ROLE_LABELS } from '../auth/auth.models';
 import { AuthService } from '../auth/auth.service';
 import { NAV_ITEMS } from './nav-items';
+import { NotificationBell } from './notification-bell.component';
 
 /** Coquille de l'intranet (T40) : barre du haut, menu selon le rôle, zone de contenu. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, NotificationBell],
   templateUrl: './shell.layout.html',
   styleUrl: './shell.layout.css',
 })
