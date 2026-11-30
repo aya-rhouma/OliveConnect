@@ -115,3 +115,14 @@ time {
   padding: 14px;
   color: var(--oc-muted);
 }
+
+/* Écran étroit : la cloche est à gauche de la barre, le panneau ancré à droite sortirait de l'écran */
+@media (max-width: 700px) {
+  .panel {
+    position: fixed;
+    top: 72px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+  }
+}
