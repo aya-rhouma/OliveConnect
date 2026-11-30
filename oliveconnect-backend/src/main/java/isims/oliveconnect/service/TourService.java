@@ -229,6 +229,28 @@ public class TourService {
         return toDtos(List.of(find(code))).getFirst();
     }
 
+    /** Chefs d'équipe actifs, proposés au responsable lors de la planification. */
+    public List<TeamLeader> teamLeaders(AppUser actor) {
+        requireManager(actor);
+        return users.findActiveContactsByRole(AppUser.TEAM_LEADER).stream()
+                .map(e -> new TeamLeader(e.getKey(), e.getValue())).toList();
+    }
+
+    public record TeamLeader(String email, String fullName) {}
+
+    /**
+     * Pressoirs actifs proposés comme destination d'une tournée, avec leur capacité disponible.
+     * Lecture seule pour le responsable de collecte, qui n'a pas accès à l'API /api/presses du lot 3.
+     */
+    public List<PressOption> activePresses(AppUser actor) {
+        requireManager(actor);
+        return presses.findByStatus(isims.oliveconnect.entity.enums.PressStatus.ACTIVE).stream()
+                .sorted(java.util.Comparator.comparing(isims.oliveconnect.entity.Press::getCode))
+                .map(p -> new PressOption(p.getCode(), p.getName(), p.getAvailableCapacityKg())).toList();
+    }
+
+    public record PressOption(String code, String name, double availableCapacityKg) {}
+
     public List<TourDto> list(LocalDate from, LocalDate to, AppUser actor) {
         requireStaff(actor);
         if (to.isBefore(from)) throw new IllegalArgumentException("La date de fin précède la date de début");

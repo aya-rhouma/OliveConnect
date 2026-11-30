@@ -1,0 +1,273 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+h2 {
+  margin: 0 0 14px;
+  color: var(--oc-olive);
+  font-size: 1.15rem;
+}
+
+h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+h4 {
+  margin: 16px 0 8px;
+  color: var(--oc-muted);
+  font-size: 0.9rem;
+}
+
+.planner {
+  margin-bottom: 20px;
+}
+
+.date-field {
+  max-width: 220px;
+}
+
+/* minmax(0, …) : aucune colonne ne déborde de l'écran à cause d'un long libellé */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.muted {
+  color: var(--oc-muted);
+}
+
+small.muted {
+  display: block;
+}
+
+.stops,
+.pick,
+.tour-stops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stops li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--oc-line);
+  border-radius: 8px;
+  background: var(--oc-soft);
+}
+
+.stops li + li {
+  margin-top: 6px;
+}
+
+.order {
+  display: grid;
+  place-items: center;
+  flex: 0 0 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--oc-olive);
+  color: #fff;
+  font-weight: 700;
+}
+
+.stop-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.stop-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--oc-border);
+  border-radius: 6px;
+  background: var(--oc-surface);
+  color: var(--oc-olive);
+}
+
+.icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pick li + li {
+  margin-top: 6px;
+}
+
+.pick-btn {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px dashed var(--oc-border);
+  border-radius: 8px;
+  background: var(--oc-surface);
+  text-align: left;
+  color: var(--oc-olive);
+}
+
+.pick-btn:hover {
+  background: var(--oc-soft);
+}
+
+.tag-urgent {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fbe4e1;
+  color: var(--oc-error);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.res-group {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--oc-line);
+  border-radius: 8px;
+}
+
+.res-group legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+
+.res {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 3px 0;
+}
+
+.res small.muted {
+  display: inline;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.row select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--oc-bg);
+}
+
+.summary.warn {
+  background: #fff4e0;
+}
+
+.warn-text {
+  color: #7a4d00;
+  font-weight: 600;
+}
+
+.success {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #e7f2e2;
+  color: #2f5d1f;
+}
+
+.week-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.week-head h2 {
+  margin: 0;
+}
+
+.week-nav {
+  display: flex;
+  gap: 8px;
+}
+
+.tour {
+  padding: 10px 12px;
+  border: 1px solid var(--oc-line);
+  border-left: 4px solid var(--oc-border);
+  border-radius: 8px;
+}
+
+.tour + .tour {
+  margin-top: 8px;
+}
+
+.tour[data-status='IN_PROGRESS'] { border-left-color: #d49a1e; }
+.tour[data-status='COMPLETED'] { border-left-color: #4f8a3a; }
+.tour[data-status='CANCELLED'] { opacity: 0.65; }
+
+.tour header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.tour .cancel {
+  margin-left: auto;
+}
+
+.code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--oc-olive);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.status,
+.stop-status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #eef0e8;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.status[data-status='PLANNED'] { background: #efe7fb; color: #5a2f86; }
+.status[data-status='IN_PROGRESS'] { background: #fff1d6; color: #7a4d00; }
+.status[data-status='COMPLETED'] { background: #e2f1e0; color: #2f5d1f; }
+.status[data-status='CANCELLED'] { background: #f1f1f1; color: #6b6b6b; }
+.stop-status[data-status='DONE'] { background: #e2f1e0; color: #2f5d1f; }
+.stop-status[data-status='SKIPPED'] { background: #fbe4e1; color: var(--oc-error); }
+
+.tour-stops {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+}
