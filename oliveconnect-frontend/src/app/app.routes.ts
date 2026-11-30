@@ -75,9 +75,8 @@ export const routes: Routes = [
       {
         path: 'vergers',
         title: 'Vergers — OliveConnect',
-        data: { titre: 'Vergers' },
         canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER')],
-        loadComponent: comingSoon,
+        loadComponent: () => import('./features/orchards/orchards.page').then(m => m.OrchardsPage),
       },
       {
         path: 'alertes',
