@@ -52,6 +52,12 @@ export const routes: Routes = [
             loadComponent: () => import('./features/harvest-requests/my-requests.page').then(m => m.MyRequestsPage),
           },
           {
+            path: 'demandes',
+            title: 'Demandes de récolte — OliveConnect',
+            canActivate: [roleGuard('ADMIN', 'COLLECTION_MANAGER')],
+            loadComponent: () => import('./features/harvest-requests/requests-queue.page').then(m => m.RequestsQueuePage),
+          },
+          {
             path: '**',
             title: 'Collectes — OliveConnect',
             loadComponent: () => import('./features/collectes/collectes-home.page').then(m => m.CollectesHomePage),

@@ -1,0 +1,129 @@
+<main class="page">
+  <h1>Demandes de récolte</h1>
+  <p class="intro">File triée par priorité puis par date souhaitée. Validez les nouvelles demandes, puis sélectionnez
+    les demandes validées pour préparer une tournée.</p>
+
+  @if (tab().key === 'todo') {
+    <div class="stats" aria-label="Résumé">
+      <div class="stat"><strong>{{ counts().declared }}</strong> à valider</div>
+      <div class="stat"><strong>{{ counts().validated }}</strong> à planifier</div>
+      <div class="stat urgent"><strong>{{ counts().urgent }}</strong> urgente(s)</div>
+    </div>
+  }
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" aria-label="Filtrer par statut">
+      @for (t of tabs; track t.key) {
+        <button type="button" role="tab" [attr.aria-selected]="tab().key === t.key"
+                [class.active]="tab().key === t.key" (click)="selectTab(t)">{{ t.label }}</button>
+      }
+    </div>
+    <input class="search" type="search" placeholder="Rechercher (code, verger, délégation, agriculteur)"
+           aria-label="Rechercher" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  </div>
+
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  }
+
+  @if (tab().key === 'todo' && selected().size > 0) {
+    <div class="plan-bar">
+      <span>{{ selected().size }} demande(s) sélectionnée(s)</span>
+      <button type="button" class="btn btn-primary" (click)="planTour()">Planifier une tournée</button>
+    </div>
+  }
+
+  <section class="card">
+    @if (loading() && requests().length === 0) {
+      <p class="muted">Chargement…</p>
+    } @else if (visible().length === 0) {
+      <p class="muted">Aucune demande dans cette catégorie.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              @if (tab().key === 'todo') {
+                <th><span class="sr-only">Sélection</span></th>
+              }
+              <th>Demande</th>
+              <th>Verger</th>
+              <th>Date souhaitée</th>
+              <th class="num">Quantité</th>
+              <th>Statut</th>
+              <th><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of visible(); track r.code) {
+              <tr [class.is-urgent]="r.type === 'URGENT'">
+                @if (tab().key === 'todo') {
+                  <td>
+                    @if (r.status === 'VALIDATED') {
+                      <input type="checkbox" [checked]="selected().has(r.code)" (change)="toggleSelected(r.code)"
+                             [attr.aria-label]="'Sélectionner ' + r.code + ' pour une tournée'" />
+                    }
+                  </td>
+                }
+                <td>
+                  <button type="button" class="code" (click)="toggleDetail(r.code)"
+                          [attr.aria-expanded]="expanded() === r.code">{{ r.code }}</button>
+                  <span class="prio" [attr.data-priority]="r.priority">{{ labels.priority[r.priority] }}</span>
+                  @if (r.type === 'URGENT') {
+                    <span class="tag-urgent">Urgente</span>
+                  }
+                </td>
+                <td>
+                  {{ orchardLabel(r.orchardCode) }}
+                  <small class="muted">{{ r.orchardCode }} · {{ r.farmerCode }}</small>
+                </td>
+                <td>{{ r.desiredDate | date: 'dd/MM/yyyy' }}</td>
+                <td class="num">{{ r.estimatedQuantityKg | number: '1.0-0' }} kg</td>
+                <td>
+                  <span class="status" [attr.data-status]="r.status">{{ labels.requestStatus[r.status] }}</span>
+                  @if (r.tourCode) {
+                    <small class="muted">{{ r.tourCode }}</small>
+                  }
+                </td>
+                <td class="actions">
+                  @if (r.status === 'DECLARED') {
+                    <button type="button" class="btn btn-primary" [disabled]="busy() === r.code"
+                            (click)="validate(r)">Valider</button>
+                  }
+                  @if ((r.status === 'DECLARED' || r.status === 'VALIDATED') && !r.tourCode) {
+                    <button type="button" class="btn btn-secondary" [disabled]="busy() === r.code"
+                            (click)="cancel(r)">Annuler</button>
+                  }
+                </td>
+              </tr>
+              @if (expanded() === r.code) {
+                <tr class="detail">
+                  <td [attr.colspan]="tab().key === 'todo' ? 7 : 6">
+                    @if (r.comment) {
+                      <p><strong>Commentaire :</strong> {{ r.comment }}</p>
+                    }
+                    <p><strong>Déclarée le</strong> {{ r.declaredAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+                    <ol class="history">
+                      @for (h of r.statusHistory; track $index) {
+                        <li>
+                          <span class="status" [attr.data-status]="h.status">{{ labels.requestStatus[h.status] }}</span>
+                          {{ h.at | date: 'dd/MM/yyyy HH:mm' }}
+                          @if (h.byUsername) {
+                            <small class="muted">par {{ h.byUsername }}</small>
+                          }
+                        </li>
+                      }
+                    </ol>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
