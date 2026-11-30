@@ -1,0 +1,34 @@
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.toolbar select { padding: 9px 12px; border: 1px solid #cfcfcf; border-radius: 8px; font: inherit; background: #fff; }
+.notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--oc-border); border-radius: 8px; background: var(--oc-soft); color: var(--oc-olive); }
+.muted { color: var(--oc-muted); }
+.table-wrap { overflow-x: auto; }
+.code { padding: 0; border: 0; background: none; color: var(--oc-olive); font-weight: 700; text-decoration: underline; }
+.detail > td { background: var(--oc-bg); }
+.detail h4 { margin: 14px 0 6px; color: var(--oc-olive); }
+.history { margin: 0; padding-left: 18px; line-height: 1.9; }
+
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #eef0e6; color: var(--oc-text); font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.badge[data-level='MEDIUM'] { background: #fdf3d6; color: #7a5c00; }
+.badge[data-level='HIGH'] { background: #fde6d2; color: #8a3b00; }
+.badge[data-level='CRITICAL'] { background: #f9d9d6; color: var(--oc-error); }
+.badge[data-status='OPEN'] { background: #f9d9d6; color: var(--oc-error); }
+.badge[data-status='ACKNOWLEDGED'], .badge[data-status='IN_PROGRESS'] { background: #fdf3d6; color: #7a5c00; }
+.badge[data-status='RESOLVED'], .badge[data-status='CLOSED'] { background: #e1efd8; color: #2f5a1f; }
+
+.update { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--oc-line); }
+.update .field { margin: 0; }
+.update .grow { flex: 1 1 240px; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 14px; }
+
+.form { margin-bottom: 18px; }
+.form h2 { margin: 0 0 14px; color: var(--oc-olive); font-size: 1.25rem; }
+.form h3 { margin: 18px 0 8px; color: var(--oc-olive); font-size: 1.05rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+.position { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; align-items: start; }
+.map-box { height: 320px; border: 1px solid var(--oc-line); border-radius: 8px; overflow: hidden; }
+.hint { color: var(--oc-muted); font-size: .85rem; }
+.actions { display: flex; gap: 8px; margin-top: 12px; }
+.ng-invalid.ng-touched:not(form) { border-color: var(--oc-error) !important; }
+
+@media (max-width: 700px) { .position { grid-template-columns: 1fr; } }

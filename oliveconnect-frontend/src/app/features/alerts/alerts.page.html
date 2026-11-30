@@ -1,0 +1,151 @@
+<section class="page">
+  <h1>Alertes</h1>
+  <p class="intro">
+    Signalez un problème sur un verger (ravageurs, gel, incendie, vol…) avec sa position.
+    @if (canManage()) { Faites ensuite avancer le traitement de chaque alerte. } @else { Vous pouvez suivre le traitement de vos alertes. }
+  </p>
+
+  @if (notice(); as message) { <p class="notice" role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="error-text" role="alert">{{ message }}</p> }
+
+  @if (formOpen()) {
+    <form class="card form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>Signaler une alerte</h2>
+
+      @if (orchards().length === 0) {
+        <p class="muted">Aucun verger disponible : une alerte doit être rattachée à un verger.</p>
+      }
+
+      <div class="grid">
+        <label class="field">Verger
+          <select formControlName="orchardId" (change)="onOrchardChosen($any($event.target).value)">
+            <option value="">— Choisir —</option>
+            @for (o of orchards(); track o.code) { <option [value]="o.code">{{ o.name }} ({{ o.code }})</option> }
+          </select>
+        </label>
+        <label class="field">Type
+          <select formControlName="type">
+            @for (t of types; track t) { <option [value]="t">{{ typeLabels[t] }}</option> }
+          </select>
+        </label>
+        <label class="field">Gravité
+          <select formControlName="severity">
+            @for (s of severities; track s) { <option [value]="s">{{ severityLabels[s] }}</option> }
+          </select>
+        </label>
+      </div>
+
+      <label class="field">Description
+        <textarea rows="3" formControlName="description" placeholder="Décrivez ce que vous constatez"></textarea>
+      </label>
+
+      <h3>Position</h3>
+      <div class="position">
+        <div class="map-box">
+          <app-position-map [position]="position()" (positionChange)="onMapMoved($event)" />
+        </div>
+        <div>
+          <label class="field">Latitude
+            <input type="number" step="any" formControlName="lat" (input)="onCoordinatesTyped()" />
+          </label>
+          <label class="field">Longitude
+            <input type="number" step="any" formControlName="lng" (input)="onCoordinatesTyped()" />
+          </label>
+          <button type="button" class="btn btn-secondary" [disabled]="locating()" (click)="useMyLocation()">
+            {{ locating() ? 'Localisation…' : 'Utiliser ma position' }}
+          </button>
+          <p class="hint">Cliquez sur la carte ou déplacez le marqueur.</p>
+        </div>
+      </div>
+
+      @if (formError(); as message) { <p class="error-text" role="alert">{{ message }}</p> }
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Envoi…' : 'Signaler' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Annuler</button>
+      </div>
+    </form>
+  } @else {
+    <div class="toolbar">
+      <select aria-label="Filtrer par statut" [value]="statusFilter()" (change)="setFilter($any($event.target).value)">
+        <option value="">Tous les statuts</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ statusLabels[s] }}</option> }
+      </select>
+      <button type="button" class="btn btn-primary" (click)="startNew()">Signaler une alerte</button>
+    </div>
+  }
+
+  <section class="card">
+    @if (loading() && alerts().length === 0) {
+      <p class="muted">Chargement…</p>
+    } @else if (alerts().length === 0) {
+      <p class="muted">Aucune alerte.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Alerte</th><th>Verger</th><th>Type</th><th>Gravité</th><th>Statut</th><th>Signalée le</th></tr>
+          </thead>
+          <tbody>
+            @for (a of alerts(); track a.code) {
+              <tr>
+                <td><button type="button" class="code" (click)="toggle(a)" [attr.aria-expanded]="expanded() === a.code">{{ a.code }}</button></td>
+                <td>{{ orchardLabel(a.orchardId) }}</td>
+                <td>{{ typeLabels[a.type] }}</td>
+                <td><span class="badge" [attr.data-level]="a.severity">{{ severityLabels[a.severity] }}</span></td>
+                <td><span class="badge" [attr.data-status]="a.status">{{ statusLabels[a.status] }}</span></td>
+                <td>{{ a.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+              </tr>
+              @if (expanded() === a.code) {
+                <tr class="detail">
+                  <td colspan="6">
+                    <p><strong>Description :</strong> {{ a.description }}</p>
+                    <p><strong>Position :</strong> {{ positionText(a) }}
+                      @if (a.createdBy) { · <strong>Signalée par</strong> {{ a.createdBy }} }
+                      @if (a.handledBy) { · <strong>Traitée par</strong> {{ a.handledBy }} }
+                    </p>
+
+                    <h4>Historique</h4>
+                    <ol class="history">
+                      @for (h of a.statusHistory; track $index) {
+                        <li>
+                          <span class="badge" [attr.data-status]="h.status">{{ statusLabels[h.status] }}</span>
+                          {{ h.at | date: 'dd/MM/yyyy HH:mm' }}
+                          @if (h.by) { <small class="muted">par {{ h.by }}</small> }
+                          @if (h.comment) { <em>— {{ h.comment }}</em> }
+                        </li>
+                      }
+                    </ol>
+
+                    @if (canManage() && nextStatuses[a.status].length > 0) {
+                      <div class="update">
+                        <label class="field">Nouveau statut
+                          <select (change)="draftStatus.set($any($event.target).value)">
+                            @for (s of nextStatuses[a.status]; track s) {
+                              <option [value]="s" [selected]="s === draftStatus()">{{ statusLabels[s] }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label class="field grow">Commentaire (facultatif)
+                          <input type="text" [value]="draftComment()" (input)="draftComment.set($any($event.target).value)" />
+                        </label>
+                        <button type="button" class="btn btn-primary" [disabled]="updating() || !draftStatus()" (click)="applyStatus(a)">
+                          {{ updating() ? 'Mise à jour…' : 'Mettre à jour' }}
+                        </button>
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <button type="button" class="btn btn-secondary" [disabled]="page() === 0 || loading()" (click)="load(page() - 1)">Précédent</button>
+        <span class="muted">Page {{ page() + 1 }}@if (totalPages() !== null) { / {{ totalPages() }} }</span>
+        <button type="button" class="btn btn-secondary" [disabled]="!hasNext() || loading()" (click)="load(page() + 1)">Suivant</button>
+      </div>
+    }
+  </section>
+</section>
