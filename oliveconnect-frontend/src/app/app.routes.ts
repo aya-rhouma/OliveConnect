@@ -80,10 +80,9 @@ export const routes: Routes = [
       },
       {
         path: 'alertes',
-        title: 'Alertes — OliveConnect',
-        data: { titre: 'Alertes' },
+        title: 'Alertes — OliveConnect',        
         canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER')],
-        loadComponent: comingSoon,
+        loadComponent: () => import('./features/alerts/alerts.page').then(m => m.AlertsPage),
       },
       {
         path: 'referentiels',
