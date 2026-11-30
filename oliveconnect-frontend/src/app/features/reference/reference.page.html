@@ -1,0 +1,139 @@
+<section class="page">
+  <h1>Référentiels et statistiques</h1>
+  <p class="intro">Variétés d'olivier, statistiques agricoles importées et état des imports de données.</p>
+
+  <div class="tabs" role="tablist" aria-label="Rubriques">
+    @for (t of tabs; track t.key) {
+      <button type="button" role="tab" [attr.aria-selected]="tab() === t.key" [class.active]="tab() === t.key"
+              (click)="select(t.key)">{{ t.label }}</button>
+    }
+  </div>
+
+  @if (error(); as message) { <p class="error-text" role="alert">{{ message }}</p> }
+
+  @switch (tab()) {
+    @case ('varieties') {
+      <section class="card">
+        @if (loading() && varieties().length === 0) {
+          <p class="muted">Chargement…</p>
+        } @else if (varieties().length === 0) {
+          <p class="muted">Aucune variété.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Variété</th><th>Usage</th><th>Teneur en huile (%)</th><th>Période de récolte</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                @for (v of varieties(); track v.code) {
+                  <tr>
+                    <td><strong>{{ v.name }}</strong><small class="muted block">{{ v.code }}</small></td>
+                    <td>{{ usageLabels[v.usage] }}</td>
+                    <td>{{ describe(v.oilContentPercent) }}</td>
+                    <td>{{ describe(v.harvestPeriod) }}</td>
+                    <td>{{ v.description || '—' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    @case ('stats') {
+      @if (!loading() && indicators().length === 0) {
+        <p class="card muted">Aucune statistique importée pour le moment. Elles apparaîtront ici après un import des données Open Data.</p>
+      } @else {
+        <div class="toolbar">
+          <label class="field">Indicateur
+            <select (change)="onIndicator($any($event.target).value)">
+              @for (i of indicators(); track i) { <option [value]="i" [selected]="i === indicator()">{{ i }}</option> }
+            </select>
+          </label>
+          <label class="field">Territoire
+            <select (change)="onTerritory($any($event.target).value)">
+              @for (t of territories(); track t) { <option [value]="t" [selected]="t === territory()">{{ t }}</option> }
+            </select>
+          </label>
+        </div>
+
+        <section class="card chart">
+          <app-chart type="line" [title]="indicator() + ' — ' + territory()" [yTitle]="unit()"
+                     description="Évolution de l'indicateur par année" [labels]="chartLabels()" [series]="chartSeries()" />
+        </section>
+
+        @if (rows().length > 0) {
+          <section class="card">
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Année</th><th class="num">Valeur</th><th>Unité</th><th>Source</th><th>Importée le</th></tr></thead>
+                <tbody>
+                  @for (r of rows(); track r.year) {
+                    <tr>
+                      <td>{{ r.year }}</td>
+                      <td class="num">{{ r.value | number: '1.0-2' }}</td>
+                      <td>{{ r.unit }}</td>
+                      <td>{{ r.source }}<small class="muted block">{{ r.sourceDataset }}</small></td>
+                      <td>{{ r.importedAt | date: 'dd/MM/yyyy' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      }
+    }
+
+    @case ('imports') {
+      <div class="toolbar">
+        <button type="button" class="btn btn-secondary" [disabled]="loading()" (click)="loadJobs()">Actualiser</button>
+      </div>
+      <section class="card">
+        @if (loading() && jobs().length === 0) {
+          <p class="muted">Chargement…</p>
+        } @else if (jobs().length === 0) {
+          <p class="muted">Aucun import enregistré pour le moment.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Source</th><th>Début</th><th>Fin</th><th>Statut</th><th class="num">Lues</th><th class="num">Ajoutées</th><th class="num">Mises à jour</th><th class="num">Rejetées</th></tr>
+              </thead>
+              <tbody>
+                @for (j of jobs(); track j.id) {
+                  <tr>
+                    <td><button type="button" class="code" (click)="toggleJob(j.id)" [attr.aria-expanded]="expandedJob() === j.id">{{ j.source }}</button></td>
+                    <td>{{ j.startedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ j.finishedAt ? (j.finishedAt | date: 'dd/MM/yyyy HH:mm') : '—' }}</td>
+                    <td><span class="badge" [attr.data-status]="j.status">{{ importLabels[j.status] }}</span></td>
+                    <td class="num">{{ j.readCount }}</td>
+                    <td class="num">{{ j.insertedCount }}</td>
+                    <td class="num">{{ j.updatedCount }}</td>
+                    <td class="num">{{ j.rejectedCount }}</td>
+                  </tr>
+                  @if (expandedJob() === j.id) {
+                    <tr class="detail">
+                      <td colspan="8">
+                        @if (j.triggeredBy) { <p><strong>Lancé par :</strong> {{ j.triggeredBy }}</p> }
+                        @if (j.errors && j.errors.length > 0) {
+                          <p><strong>Lignes rejetées ou erreurs ({{ j.errors.length }}) :</strong></p>
+                          <ul class="errors">
+                            @for (e of j.errors; track $index) { <li>{{ e }}</li> }
+                          </ul>
+                        } @else {
+                          <p class="muted">Aucune erreur signalée.</p>
+                        }
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+  }
+</section>

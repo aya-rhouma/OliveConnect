@@ -1,0 +1,17 @@
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--oc-line); }
+.tabs button { padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--oc-muted); font-weight: 600; }
+.tabs button.active { color: var(--oc-olive); border-bottom-color: var(--oc-olive); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+.toolbar .field { margin: 0; min-width: 220px; }
+.chart { margin-bottom: 16px; }
+.muted { color: var(--oc-muted); }
+.block { display: block; }
+.table-wrap { overflow-x: auto; }
+.num { text-align: right !important; white-space: nowrap; }
+.code { padding: 0; border: 0; background: none; color: var(--oc-olive); font-weight: 700; text-decoration: underline; }
+.detail > td { background: var(--oc-bg); }
+.errors { margin: 4px 0 0; padding-left: 18px; line-height: 1.7; color: var(--oc-error); }
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; background: #eef0e6; font-size: .82rem; font-weight: 600; }
+.badge[data-status='SUCCESS'] { background: #e1efd8; color: #2f5a1f; }
+.badge[data-status='PARTIAL'], .badge[data-status='RUNNING'] { background: #fdf3d6; color: #7a5c00; }
+.badge[data-status='FAILED'] { background: #f9d9d6; color: var(--oc-error); }

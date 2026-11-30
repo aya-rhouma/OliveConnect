@@ -1,0 +1,88 @@
+<section class="page">
+  <h1>Administration des comptes</h1>
+  <p class="intro">Créez les comptes de l'intranet et gérez leurs rôles. Un compte n'est jamais supprimé : on le désactive pour bloquer la connexion.</p>
+
+  @if (notice(); as message) { <p class="notice" role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="error-text" role="alert">{{ message }}</p> }
+
+  @if (editing(); as target) {
+    <form class="card form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>{{ target === 'new' ? 'Nouveau compte' : 'Modifier le compte ' + target }}</h2>
+      <div class="grid">
+        <label class="field">Adresse e-mail
+          <input type="email" formControlName="email" autocomplete="off" />
+        </label>
+        <label class="field">Nom complet
+          <input type="text" formControlName="fullName" />
+        </label>
+        <label class="field">Rôle
+          <select formControlName="role" (change)="onRoleChosen($any($event.target).value)">
+            @for (r of roles; track r) { <option [value]="r">{{ roleLabels[r] }}</option> }
+          </select>
+        </label>
+        @if (farmerRole()) {
+          <label class="field">Agriculteur associé
+            <select formControlName="farmerId">
+              <option value="">— Choisir —</option>
+              @for (f of farmers(); track f.id) { <option [value]="f.id">{{ f.label }}</option> }
+            </select>
+          </label>
+        }
+        <label class="field">{{ target === 'new' ? 'Mot de passe (8 caractères minimum)' : 'Nouveau mot de passe (laisser vide pour ne pas changer)' }}
+          <input type="password" formControlName="password" autocomplete="new-password" />
+        </label>
+        @if (target !== 'new') {
+          <label class="check"><input type="checkbox" formControlName="enabled" /> Compte actif</label>
+        }
+      </div>
+      @if (formError(); as message) { <p class="error-text" role="alert">{{ message }}</p> }
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Annuler</button>
+      </div>
+    </form>
+  } @else {
+    <div class="toolbar">
+      <input class="search" type="search" placeholder="Rechercher (code, e-mail, nom, rôle)" aria-label="Rechercher"
+             [value]="search()" (input)="search.set($any($event.target).value)" />
+      <button type="button" class="btn btn-primary" (click)="startNew()">Nouveau compte</button>
+    </div>
+  }
+
+  <section class="card">
+    @if (loading() && accounts().length === 0) {
+      <p class="muted">Chargement…</p>
+    } @else if (visible().length === 0) {
+      <p class="muted">Aucun compte à afficher.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Compte</th><th>Rôle</th><th>Agriculteur</th><th>Statut</th><th>Créé le</th><th><span class="sr-only">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            @for (a of visible(); track a.code) {
+              <tr [class.is-disabled]="!a.enabled">
+                <td>
+                  <strong>{{ a.fullName }}</strong>
+                  @if (a.id === myId()) { <small class="muted">(vous)</small> }
+                  <small class="muted block">{{ a.code }} · {{ a.email }}</small>
+                </td>
+                <td>{{ roleLabels[a.role] }}</td>
+                <td>{{ farmerLabel(a.farmerId) }}</td>
+                <td><span class="badge" [attr.data-enabled]="a.enabled">{{ a.enabled ? 'Actif' : 'Désactivé' }}</span></td>
+                <td>{{ a.createdAt | date: 'dd/MM/yyyy' }}</td>
+                <td class="actions">
+                  <button type="button" class="btn btn-secondary" (click)="startEdit(a)">Modifier</button>
+                  <button type="button" class="btn btn-secondary" [disabled]="a.id === myId()" (click)="toggleEnabled(a)">
+                    {{ a.enabled ? 'Désactiver' : 'Réactiver' }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>
