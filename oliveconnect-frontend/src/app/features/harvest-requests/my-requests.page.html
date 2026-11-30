@@ -1,0 +1,139 @@
+<main class="page">
+  <h1>Mon espace</h1>
+  <p class="intro">Déclarez une récolte pour l'un de vos vergers et suivez vos demandes jusqu'à la collecte.</p>
+
+  <div class="layout">
+    <form class="card declare" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <h2>Déclarer une récolte</h2>
+
+      <label class="field">
+        Verger
+        <select formControlName="orchardCode">
+          <option value="" disabled>Choisir un verger</option>
+          @for (o of orchards(); track o.code) {
+            <option [value]="o.code">{{ o.name }} — {{ o.delegation }} ({{ o.code }})</option>
+          }
+        </select>
+        @if (form.controls.orchardCode.touched && form.controls.orchardCode.invalid) {
+          <span class="error-text">Choisissez un verger.</span>
+        }
+      </label>
+
+      <fieldset class="field">
+        <legend>Type de demande</legend>
+        <div class="choices">
+          <label><input type="radio" formControlName="type" value="PLANNED" /> Planifiée</label>
+          <label><input type="radio" formControlName="type" value="URGENT" /> Urgente</label>
+        </div>
+      </fieldset>
+
+      <div class="row">
+        <label class="field">
+          Priorité
+          <select formControlName="priority">
+            <option value="HIGH">{{ labels.priority.HIGH }}</option>
+            <option value="MEDIUM">{{ labels.priority.MEDIUM }}</option>
+            <option value="LOW">{{ labels.priority.LOW }}</option>
+          </select>
+        </label>
+        <label class="field">
+          Date souhaitée
+          <input type="date" formControlName="desiredDate" [min]="minDate" />
+        </label>
+      </div>
+
+      <label class="field">
+        Quantité estimée (kg)
+        <input type="number" formControlName="estimatedQuantityKg" min="1" step="50" />
+        @if (form.controls.estimatedQuantityKg.touched && form.controls.estimatedQuantityKg.invalid) {
+          <span class="error-text">Indiquez une quantité supérieure à 0.</span>
+        }
+      </label>
+
+      <label class="field">
+        Commentaire (facultatif)
+        <textarea formControlName="comment" rows="3" maxlength="500"
+                  placeholder="Ex. risque de pluie, olives tombées après le vent…"></textarea>
+      </label>
+
+      @if (formError(); as message) {
+        <p class="error-text" role="alert">{{ message }}</p>
+      }
+      @if (success(); as message) {
+        <p class="success" role="status">{{ message }}</p>
+      }
+      <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+        {{ submitting() ? 'Envoi…' : 'Envoyer la demande' }}
+      </button>
+    </form>
+
+    <section class="card list">
+      <h2>Mes demandes</h2>
+      @if (listError(); as message) {
+        <p class="error-text" role="alert">{{ message }}</p>
+      }
+
+      @if (loadingList() && !page()) {
+        <p class="muted">Chargement…</p>
+      } @else if (page(); as p) {
+        @if (p.content.length === 0) {
+          <p class="muted">Aucune demande pour le moment.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Demande</th>
+                  <th>Verger</th>
+                  <th>Date souhaitée</th>
+                  <th class="num">Quantité</th>
+                  <th>Statut</th>
+                  <th><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (r of p.content; track r.code) {
+                  <tr>
+                    <td>
+                      <strong>{{ r.code }}</strong>
+                      @if (r.type === 'URGENT') {
+                        <span class="tag urgent">Urgente</span>
+                      }
+                      <small class="muted">Priorité {{ labels.priority[r.priority] | lowercase }}</small>
+                    </td>
+                    <td>{{ orchardLabel(r.orchardCode) }}</td>
+                    <td>{{ r.desiredDate | date: 'dd/MM/yyyy' }}</td>
+                    <td class="num">{{ r.estimatedQuantityKg | number: '1.0-0' }} kg</td>
+                    <td>
+                      <span class="status" [attr.data-status]="r.status">{{ labels.requestStatus[r.status] }}</span>
+                      @if (r.tourCode) {
+                        <small class="muted">Tournée {{ r.tourCode }}</small>
+                      }
+                    </td>
+                    <td class="actions">
+                      @if (canCancel(r)) {
+                        <button type="button" class="btn btn-secondary" [disabled]="cancelling() === r.code"
+                                (click)="cancel(r)">Annuler</button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (p.totalPages > 1) {
+            <nav class="pager" aria-label="Pages">
+              <button type="button" class="btn btn-secondary" [disabled]="p.page === 0" (click)="loadPage(p.page - 1)">
+                Précédent
+              </button>
+              <span>Page {{ p.page + 1 }} / {{ p.totalPages }}</span>
+              <button type="button" class="btn btn-secondary" [disabled]="p.page + 1 >= p.totalPages"
+                      (click)="loadPage(p.page + 1)">Suivant</button>
+            </nav>
+          }
+        }
+      }
+    </section>
+  </div>
+</main>

@@ -18,6 +18,7 @@
 
     @if (auth.user(); as user) {
       <div class="account">
+        <app-notification-bell />
         <span class="who">
           <strong>{{ user.fullName }}</strong>
           <small>{{ roleLabels[user.role] }}</small>

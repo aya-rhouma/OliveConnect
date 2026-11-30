@@ -5,11 +5,23 @@ import {
   HarvestRequest, HarvestRequestCreate, HarvestRequestStatus, Page, StatusChangeRequest,
 } from '../../shared/models/lot2.models';
 
+/** Verger proposé dans le formulaire de déclaration (sous-ensemble de l'OrchardDto du lot 1). */
+export interface OrchardOption {
+  code: string;
+  name: string;
+  delegation: string;
+}
+
 /** API des demandes de récolte (T28) : /api/harvest-requests. */
 @Injectable({ providedIn: 'root' })
 export class HarvestRequestService {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/harvest-requests';
+
+  /** Vergers de l'agriculteur connecté (API du lot 1, filtrée par farmerId côté serveur). */
+  myOrchards(): Observable<OrchardOption[]> {
+    return this.http.get<OrchardOption[]>('/api/orchards');
+  }
 
   /** Déclaration par l'agriculteur connecté (écran T44). */
   declare(request: HarvestRequestCreate): Observable<HarvestRequest> {
