@@ -64,3 +64,21 @@ mongosh "mongodb://localhost:27017/oliveconnect" --file db/seed/seed-lot2.js
 `init-lot2.js` crée `harvestRequests`, `tours`, `resources`, `supplies` et `notifications` avec leurs validations `$jsonSchema` et leurs index. La priorité d'une demande est stockée en rang (1 = HIGH, 2 = MEDIUM, 3 = LOW) pour que l'index `{status, priority, desiredDate}` donne directement la file du responsable de collecte.
 
 `resources.json` est le fichier simulé des ressources (ouvriers, tracteurs, bennes) et des stocks (filets, vibreurs), prévu pour être repris par le cadre d'import du lot 3. Le seed est réexécutable (upsert sur `code`, `_id` conservé). Les demandes de récolte ont besoin des vergers `ORCH-001` à `ORCH-003` du lot 1, les tournées `TOUR-001` à `TOUR-004` des demandes, et les notifications d'un compte `users` portant le `farmerId` de l'agriculteur : une référence absente est signalée puis ignorée. Ordre conseillé : lot 1, `seed-lot3.js`, `seed-lot2.js`, puis à nouveau `seed-lot3.js` pour charger les pesées une fois les tournées créées.
+
+## T58 : générateur de données volumineuses
+
+Après avoir initialisé et chargé les jeux des lots 1, 2 et 3, lancez depuis la racine du dépôt :
+
+```powershell
+mongosh "mongodb://localhost:27017/oliveconnect" --file db/seed/generate-large-dataset.js
+```
+
+Le générateur crée par défaut 50 vergers, demandes de récolte, alertes et pesées synthétiques, ainsi que les tournées nécessaires pour relier les pesées et demandes. Il réutilise les agriculteurs, variétés, pressoirs actifs et l'administrateur existants. Les 50 coordonnées proviennent de points de localités/secteurs de référence répartis dans les 16 délégations de Sfax ; elles ne sont pas décalées artificiellement. Elles situent les vergers dans des lieux réels, sans prétendre que chaque point désigne une parcelle agricole précise. Les noms et coordonnées sont repris de [`sfax-localities.json`](seed/sfax-localities.json), extrait des points de secteur de [Map Tunisia](https://github.com/Alaa-Taieb/map-tunisia/blob/main/dist/data/sectors.csv). Les données cartographiques sont dérivées d'OpenStreetMap et sous licence ODbL ; attribution : `© OpenStreetMap contributors · Map Tunisia by Alaa Taieb`.
+
+Les documents sont écrits par lots de 1 000 et possèdent des identifiants déterministes : le script peut être relancé sans supprimer la base. Les codes générés utilisent la plage `900000`–`900049`.
+
+Pour choisir un autre volume, par exemple 100 documents par collection :
+
+```powershell
+mongosh "mongodb://localhost:27017/oliveconnect" --eval "var OC_GENERATOR_COUNT = 100" --file db/seed/generate-large-dataset.js
+```
