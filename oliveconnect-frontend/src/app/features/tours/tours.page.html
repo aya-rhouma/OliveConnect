@@ -1,0 +1,173 @@
+<main class="page">
+  <h1>Tournées de collecte</h1>
+  <p class="intro">Planifiez une tournée avec les demandes validées et les ressources libres ce jour-là, puis suivez
+    les tournées de la semaine.</p>
+
+  <section class="card planner" aria-labelledby="plan-title">
+    <h2 id="plan-title">Planifier une tournée</h2>
+
+    <label class="field date-field">
+      Date de la tournée
+      <input type="date" [min]="today" [ngModel]="date()" (ngModelChange)="changeDate($event)" />
+    </label>
+
+    <div class="columns">
+      <div>
+        <h3>Ordre de passage</h3>
+        @if (chosenRequests().length === 0) {
+          <p class="muted">Ajoutez des demandes validées depuis la liste ci-dessous.</p>
+        } @else {
+          <ol class="stops">
+            @for (r of chosenRequests(); track r.code; let i = $index, last = $last) {
+              <li>
+                <span class="order">{{ i + 1 }}</span>
+                <span class="stop-text">
+                  <strong>{{ r.code }}</strong>
+                  @if (r.type === 'URGENT') {
+                    <span class="tag-urgent">Urgente</span>
+                  }
+                  <small class="muted">{{ orchardLabel(r.orchardCode) }} · {{ r.estimatedQuantityKg | number: '1.0-0' }} kg</small>
+                </span>
+                <span class="stop-actions">
+                  <button type="button" class="icon" [disabled]="i === 0" (click)="move(i, -1)"
+                          [attr.aria-label]="'Monter ' + r.code">↑</button>
+                  <button type="button" class="icon" [disabled]="last" (click)="move(i, 1)"
+                          [attr.aria-label]="'Descendre ' + r.code">↓</button>
+                  <button type="button" class="icon" (click)="remove(r.code)" [attr.aria-label]="'Retirer ' + r.code">✕</button>
+                </span>
+              </li>
+            }
+          </ol>
+        }
+
+        <h4>Demandes validées à planifier</h4>
+        @if (notChosen().length === 0) {
+          <p class="muted">Aucune autre demande validée.</p>
+        } @else {
+          <ul class="pick">
+            @for (r of notChosen(); track r.code) {
+              <li>
+                <button type="button" class="pick-btn" (click)="add(r.code)">
+                  <strong>+ {{ r.code }}</strong>
+                  <span class="muted">{{ labels.priority[r.priority] }} · {{ r.desiredDate | date: 'dd/MM' }} ·
+                    {{ orchardLabel(r.orchardCode) }} · {{ r.estimatedQuantityKg | number: '1.0-0' }} kg</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div>
+        <h3>Ressources libres le {{ date() | date: 'dd/MM/yyyy' }}</h3>
+        @for (type of typeOrder; track type) {
+          <fieldset class="res-group">
+            <legend>{{ labels.resourceType[type] }}s</legend>
+            @for (r of byType().get(type) ?? []; track r.code) {
+              <label class="res">
+                <input type="checkbox" [checked]="chosenResources().has(r.code)" (change)="toggleResource(r.code)" />
+                {{ r.name }} <small class="muted">{{ r.code }}@if (r.capacityKg) { · {{ r.capacityKg | number: '1.0-0' }} kg}</small>
+              </label>
+            } @empty {
+              <p class="muted">Aucun(e) disponible ce jour-là.</p>
+            }
+          </fieldset>
+        }
+
+        <div class="row">
+          <label class="field">
+            Pressoir de destination
+            <select [(ngModel)]="pressCode">
+              <option value="">— Aucun —</option>
+              @for (p of presses(); track p.code) {
+                <option [value]="p.code">{{ p.name }} — {{ p.availableCapacityKg | number: '1.0-0' }} kg disponibles</option>
+              }
+            </select>
+          </label>
+          <label class="field">
+            Chef d'équipe
+            <select [(ngModel)]="leaderEmail">
+              <option value="">— Aucun —</option>
+              @for (l of leaders(); track l.email) {
+                <option [value]="l.email">{{ l.fullName }}</option>
+              }
+            </select>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary" [class.warn]="trailerKg() > 0 && totalKg() > trailerKg()">
+      <span><strong>{{ chosenRequests().length }}</strong> arrêt(s) · <strong>{{ totalKg() | number: '1.0-0' }} kg</strong> estimés</span>
+      <span>Capacité des bennes : <strong>{{ trailerKg() | number: '1.0-0' }} kg</strong></span>
+      @if (trailerKg() > 0 && totalKg() > trailerKg()) {
+        <span class="warn-text">Les bennes choisies ne suffisent pas : prévoir plusieurs allers-retours ou une benne de plus.</span>
+      }
+    </div>
+
+    @if (missing().length > 0 && chosenRequests().length > 0) {
+      <p class="muted">Il manque au moins : {{ missing().join(' et ') }}.</p>
+    }
+    @if (planError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+    @if (planSuccess(); as message) {
+      <p class="success" role="status">{{ message }}</p>
+    }
+    <button type="button" class="btn btn-primary" [disabled]="!canPlan()" (click)="plan()">
+      {{ planning() ? 'Planification…' : 'Planifier la tournée' }}
+    </button>
+  </section>
+
+  <section class="card week" aria-labelledby="week-title">
+    <div class="week-head">
+      <h2 id="week-title">Semaine du {{ weekStart() | date: 'dd/MM' }} au {{ weekEnd() | date: 'dd/MM/yyyy' }}</h2>
+      <div class="week-nav">
+        <button type="button" class="btn btn-secondary" (click)="shiftWeek(-1)">← Précédente</button>
+        <button type="button" class="btn btn-secondary" (click)="shiftWeek(1)">Suivante →</button>
+      </div>
+    </div>
+
+    @if (weekError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+    @if (loadingWeek()) {
+      <p class="muted">Chargement…</p>
+    } @else {
+      @for (t of weekTours(); track t.code) {
+        <article class="tour" [attr.data-status]="t.status">
+          <header>
+            <button type="button" class="code" (click)="toggleTour(t.code)" [attr.aria-expanded]="expanded() === t.code">
+              {{ t.code }}
+            </button>
+            <span>{{ t.date | date: 'EEEE dd/MM' }}</span>
+            <span class="status" [attr.data-status]="t.status">{{ labels.tourStatus[t.status] }}</span>
+            <span class="muted">{{ t.stops.length }} arrêt(s) · {{ t.resourceCodes.length }} ressource(s)
+              @if (t.teamLeaderUsername) { · {{ t.teamLeaderUsername }} }
+              @if (t.pressCode) { · {{ t.pressCode }} }</span>
+            @if (t.status === 'PLANNED') {
+              <button type="button" class="btn btn-secondary cancel" [disabled]="cancelling() === t.code"
+                      (click)="cancel(t)">Annuler</button>
+            }
+          </header>
+          @if (expanded() === t.code) {
+            <ol class="tour-stops">
+              @for (s of t.stops; track s.order) {
+                <li>
+                  {{ s.requestCode }} — {{ orchardLabel(s.orchardCode) }}
+                  <span class="stop-status" [attr.data-status]="s.status">{{ labels.stopStatus[s.status] }}</span>
+                  @if (s.collectedQuantityKg !== null) {
+                    <small class="muted">{{ s.collectedQuantityKg | number: '1.0-0' }} kg ramassés</small>
+                  }
+                </li>
+              }
+            </ol>
+            <p class="muted">Ressources : {{ t.resourceCodes.join(', ') }}</p>
+          }
+        </article>
+      } @empty {
+        <p class="muted">Aucune tournée cette semaine.</p>
+      }
+    }
+  </section>
+</main>

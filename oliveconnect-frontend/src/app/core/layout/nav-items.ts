@@ -17,6 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Lot 2 : collectes et ressources (chemins déjà utilisés par AuthService.homeUrl)
   { label: 'Mon espace', path: '/collectes/mes-demandes', roles: ['FARMER'] },
   { label: 'Demandes', path: '/collectes/demandes', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
+  { label: 'Tournées', path: '/collectes/tournees', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
   { label: "Vue équipe", path: '/collectes/chef-equipe', roles: ['ADMIN', 'TEAM_LEADER'] },
   { label: 'Ressources', path: '/collectes/ressources', roles: ['ADMIN', 'LOGISTICS_MANAGER'] },
 

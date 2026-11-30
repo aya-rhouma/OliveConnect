@@ -225,4 +225,27 @@ class TourApiTests {
         mvc.perform(get("/api/tours").with(RESPONSABLE).param("from", TODAY.toString()).param("to", TODAY.plusDays(7).toString()))
                 .andExpect(jsonPath("$.length()").value(1));
     }
+
+    @Test
+    void listeDesChefsDEquipePourLaPlanification() throws Exception {
+        mvc.perform(get("/api/tours/team-leaders").with(RESPONSABLE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[*].email", org.hamcrest.Matchers.containsInAnyOrder("chef@test.tn", "chef2@test.tn")));
+        mvc.perform(get("/api/tours/team-leaders").with(CHEF)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void pressoirsActifsPourLaPlanification() throws Exception {
+        insert("presses", new Document("code", "PRESS-002").append("name", "Pressoir en maintenance").append("status", "MAINTENANCE"));
+        mongo.getCollection("presses").updateOne(new Document("code", "PRESS-001"),
+                new Document("$set", new Document("status", "ACTIVE").append("availableCapacityKg", 12000.0)));
+
+        mvc.perform(get("/api/tours/presses").with(RESPONSABLE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].code").value("PRESS-001"))
+                .andExpect(jsonPath("$[0].availableCapacityKg").value(12000.0));
+        mvc.perform(get("/api/tours/presses").with(CHEF)).andExpect(status().isForbidden());
+    }
 }

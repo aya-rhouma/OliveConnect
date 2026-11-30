@@ -41,6 +41,16 @@ public class UserDirectory {
         return findIds(Criteria.where("role").is(role));
     }
 
+    /** Email et nom complet des comptes actifs d'un rôle (ex. choix du chef d'équipe d'une tournée). */
+    public List<Map.Entry<String, String>> findActiveContactsByRole(String role) {
+        Query query = Query.query(Criteria.where("role").is(role).and("enabled").is(true))
+                .with(org.springframework.data.domain.Sort.by("fullName"));
+        query.fields().include("email", "fullName");
+        return mongo.find(query, Document.class, USERS).stream()
+                .map(d -> Map.entry(d.getString("email"), d.getString("fullName") == null ? d.getString("email") : d.getString("fullName")))
+                .toList();
+    }
+
     /** Compte actif correspondant à l'identifiant de connexion (email). */
     public Optional<String> findUserIdByEmail(String email) {
         if (email == null || email.isBlank()) return Optional.empty();

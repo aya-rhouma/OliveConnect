@@ -51,6 +51,18 @@ public class TourController {
         return service.list(from, to, currentUser.requireUser());
     }
 
+    /** Chefs d'équipe actifs, pour la liste de choix de la planification (écran T53). */
+    @GetMapping("/team-leaders")
+    public List<TourService.TeamLeader> teamLeaders() {
+        return service.teamLeaders(currentUser.requireUser());
+    }
+
+    /** Pressoirs actifs et leur capacité disponible, pour choisir la destination (écran T53). */
+    @GetMapping("/presses")
+    public List<TourService.PressOption> presses() {
+        return service.activePresses(currentUser.requireUser());
+    }
+
     @GetMapping("/{code}")
     public TourDto get(@PathVariable String code) {
         return service.get(code, currentUser.requireUser());

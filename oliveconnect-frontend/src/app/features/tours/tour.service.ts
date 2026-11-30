@@ -3,6 +3,19 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { StopUpdate, Tour, TourCreate } from '../../shared/models/lot2.models';
 
+/** Pressoir actif proposé comme destination, avec sa capacité disponible. */
+export interface PressOption {
+  code: string;
+  name: string;
+  availableCapacityKg: number;
+}
+
+/** Chef d'équipe proposé lors de la planification. */
+export interface TeamLeader {
+  email: string;
+  fullName: string;
+}
+
 /** API des tournées (T34) : /api/tours. */
 @Injectable({ providedIn: 'root' })
 export class TourService {
@@ -17,6 +30,16 @@ export class TourService {
   /** Tournées d'une période (3 mois au plus). */
   list(from: string, to: string): Observable<Tour[]> {
     return this.http.get<Tour[]>(this.base, { params: { from, to } });
+  }
+
+  /** Chefs d'équipe actifs (réservé au responsable de collecte). */
+  teamLeaders(): Observable<TeamLeader[]> {
+    return this.http.get<TeamLeader[]>(`${this.base}/team-leaders`);
+  }
+
+  /** Pressoirs actifs (lecture pour le responsable de collecte). */
+  presses(): Observable<PressOption[]> {
+    return this.http.get<PressOption[]>(`${this.base}/presses`);
   }
 
   get(code: string): Observable<Tour> {

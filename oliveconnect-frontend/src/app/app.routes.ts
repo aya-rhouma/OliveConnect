@@ -58,6 +58,12 @@ export const routes: Routes = [
             loadComponent: () => import('./features/harvest-requests/requests-queue.page').then(m => m.RequestsQueuePage),
           },
           {
+            path: 'tournees',
+            title: 'Tournées — OliveConnect',
+            canActivate: [roleGuard('ADMIN', 'COLLECTION_MANAGER')],
+            loadComponent: () => import('./features/tours/tours.page').then(m => m.ToursPage),
+          },
+          {
             path: '**',
             title: 'Collectes — OliveConnect',
             loadComponent: () => import('./features/collectes/collectes-home.page').then(m => m.CollectesHomePage),
