@@ -1,0 +1,179 @@
+<section class="page">
+  <h1>Vergers</h1>
+  <p class="intro">
+    @if (isFarmer()) { Vos vergers et leurs parcelles. } @else { Tous les vergers de la coopérative, avec leurs parcelles. }
+    La surface et le nombre d'arbres sont calculés à partir des parcelles.
+  </p>
+
+  @if (notice(); as message) { <p class="notice" role="status">{{ message }}</p> }
+  @if (error(); as message) { <p class="error-text" role="alert">{{ message }}</p> }
+
+  @if (editing(); as target) {
+    <form class="card form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <h2>{{ target === 'new' ? 'Nouveau verger' : 'Modifier le verger ' + target }}</h2>
+
+      <div class="grid">
+        @if (!isFarmer()) {
+          <label class="field">Agriculteur
+            <select formControlName="farmerId">
+              <option value="">— Choisir —</option>
+              @for (f of farmers(); track f.id) { <option [value]="f.id">{{ f.label }}</option> }
+            </select>
+          </label>
+        }
+        <label class="field">Nom du verger
+          <input type="text" formControlName="name" />
+        </label>
+        <label class="field">Délégation
+          <input type="text" formControlName="delegation" list="delegations" />
+          <datalist id="delegations">
+            @for (d of delegations(); track d) { <option [value]="d"></option> }
+          </datalist>
+        </label>
+        <label class="field">Maturité (0 à 7, facultatif)
+          <input type="number" min="0" max="7" step="1" formControlName="maturityLevel" />
+        </label>
+      </div>
+
+      <h3>Position</h3>
+      <div class="position">
+        <div class="map-box">
+          <app-position-map [position]="position()" (positionChange)="onMapMoved($event)" />
+        </div>
+        <div>
+          <label class="field">Latitude
+            <input type="number" step="any" formControlName="lat" (input)="onCoordinatesTyped()" />
+          </label>
+          <label class="field">Longitude
+            <input type="number" step="any" formControlName="lng" (input)="onCoordinatesTyped()" />
+          </label>
+          <p class="hint">Cliquez sur la carte ou déplacez le marqueur.</p>
+        </div>
+      </div>
+
+      <h3>Parcelles</h3>
+      <div formArrayName="parcels">
+        @for (p of parcels.controls; track $index) {
+          <fieldset class="parcel" [formGroupName]="$index">
+            <legend>Parcelle {{ $index + 1 }}</legend>
+            <label class="field">Code
+              <input type="text" formControlName="parcelCode" />
+            </label>
+            <label class="field">Variété
+              <select formControlName="varietyId">
+                <option value="">— Choisir —</option>
+                @for (v of varieties(); track v.id) { <option [value]="v.id">{{ v.name }}</option> }
+              </select>
+            </label>
+            <label class="field">Surface (ha)
+              <input type="number" step="0.01" min="0.01" formControlName="areaHa" />
+            </label>
+            <label class="field">Arbres
+              <input type="number" step="1" min="0" formControlName="treeCount" />
+            </label>
+            <label class="field">Année de plantation
+              <input type="number" step="1" min="1900" formControlName="plantationYear" />
+            </label>
+            <label class="field">Irrigation
+              <select formControlName="irrigation">
+                @for (i of irrigationOptions; track i) { <option [value]="i">{{ irrigationLabels[i] }}</option> }
+              </select>
+            </label>
+            <button type="button" class="btn btn-secondary" [disabled]="parcels.length === 1"
+                    (click)="removeParcel($index)">Retirer</button>
+          </fieldset>
+        }
+      </div>
+      <div class="parcel-actions">
+        <button type="button" class="btn btn-secondary" (click)="addParcel()">Ajouter une parcelle</button>
+        <span class="muted">Total : {{ parcelTotals().area | number: '1.0-2' }} ha · {{ parcelTotals().trees | number: '1.0-0' }} arbres</span>
+      </div>
+
+      @if (formError(); as message) { <p class="error-text" role="alert">{{ message }}</p> }
+      <div class="actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Annuler</button>
+      </div>
+    </form>
+  } @else {
+    <div class="toolbar">
+      <input class="search" type="search" placeholder="Rechercher (code, nom, délégation, agriculteur)"
+             aria-label="Rechercher" [value]="search()" (input)="search.set($any($event.target).value)" />
+      <select aria-label="Filtrer par délégation" [value]="delegationFilter()"
+              (change)="delegationFilter.set($any($event.target).value)">
+        <option value="">Toutes les délégations</option>
+        @for (d of delegations(); track d) { <option [value]="d">{{ d }}</option> }
+      </select>
+      <button type="button" class="btn btn-primary" (click)="startNew()">Nouveau verger</button>
+    </div>
+  }
+
+  <section class="card">
+    @if (loading() && orchards().length === 0) {
+      <p class="muted">Chargement…</p>
+    } @else if (visible().length === 0) {
+      <p class="muted">Aucun verger à afficher.</p>
+    } @else {
+      <p class="muted summary">{{ visible().length }} verger(s) · {{ totals().area | number: '1.0-2' }} ha · {{ totals().trees | number: '1.0-0' }} arbres</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Verger</th>
+              @if (!isFarmer()) { <th>Agriculteur</th> }
+              <th class="num">Surface</th>
+              <th class="num">Arbres</th>
+              <th class="num">Maturité</th>
+              <th class="num">Parcelles</th>
+              <th><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (o of visible(); track o.code) {
+              <tr>
+                <td>
+                  <button type="button" class="code" (click)="toggle(o.code)" [attr.aria-expanded]="expanded() === o.code">{{ o.code }}</button>
+                  {{ o.name }} <small class="muted">{{ o.delegation }}</small>
+                </td>
+                @if (!isFarmer()) { <td>{{ farmerLabel(o.farmerId) || '—' }}</td> }
+                <td class="num">{{ o.totalAreaHa | number: '1.0-2' }} ha</td>
+                <td class="num">{{ o.treeCount | number: '1.0-0' }}</td>
+                <td class="num">{{ o.maturityLevel ?? '—' }}</td>
+                <td class="num">{{ o.parcels.length }}</td>
+                <td class="actions">
+                  <button type="button" class="btn btn-secondary" (click)="startEdit(o)">Modifier</button>
+                  <button type="button" class="btn btn-danger" (click)="remove(o)">Supprimer</button>
+                </td>
+              </tr>
+              @if (expanded() === o.code) {
+                <tr class="detail">
+                  <td [attr.colspan]="isFarmer() ? 6 : 7">
+                    <table class="table inner">
+                      <thead>
+                        <tr><th>Parcelle</th><th>Variété</th><th class="num">Surface</th><th class="num">Arbres</th><th>Plantation</th><th>Irrigation</th></tr>
+                      </thead>
+                      <tbody>
+                        @for (p of o.parcels; track p.parcelCode) {
+                          <tr>
+                            <td>{{ p.parcelCode }}</td>
+                            <td>{{ varietyName(p.varietyId) }}</td>
+                            <td class="num">{{ p.areaHa | number: '1.0-2' }} ha</td>
+                            <td class="num">{{ p.treeCount | number: '1.0-0' }}</td>
+                            <td>{{ p.plantationYear }}</td>
+                            <td>{{ irrigationLabels[p.irrigation] }}</td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

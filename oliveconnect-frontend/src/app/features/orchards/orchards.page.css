@@ -1,0 +1,30 @@
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.toolbar .search { flex: 1 1 260px; }
+.toolbar input, .toolbar select { padding: 9px 12px; border: 1px solid #cfcfcf; border-radius: 8px; font: inherit; background: #fff; }
+.notice { margin: 0 0 12px; padding: 10px 14px; border: 1px solid var(--oc-border); border-radius: 8px; background: var(--oc-soft); color: var(--oc-olive); }
+.muted { color: var(--oc-muted); }
+.summary { margin: 0 0 10px; }
+.table-wrap { overflow-x: auto; }
+.num { text-align: right !important; white-space: nowrap; }
+.actions { display: flex; gap: 8px; white-space: nowrap; }
+.code { padding: 0; margin-right: 6px; border: 0; background: none; color: var(--oc-olive); font-weight: 700; text-decoration: underline; }
+.btn-danger { border: 1px solid #e3b4b0; background: #fff; color: var(--oc-error); }
+.btn-danger:hover { background: #fdf2f1; }
+.detail > td { background: var(--oc-bg); }
+.inner th { background: transparent; }
+
+.form { margin-bottom: 18px; }
+.form h2 { margin: 0 0 14px; color: var(--oc-olive); font-size: 1.25rem; }
+.form h3 { margin: 18px 0 8px; color: var(--oc-olive); font-size: 1.05rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 14px; }
+.position { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 16px; align-items: start; }
+.map-box { height: 320px; border: 1px solid var(--oc-line); border-radius: 8px; overflow: hidden; }
+.hint { color: var(--oc-muted); font-size: .85rem; }
+.parcel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 12px; align-items: end; margin: 0 0 12px; padding: 12px; border: 1px solid var(--oc-line); border-radius: 8px; }
+.parcel legend { padding: 0 6px; color: var(--oc-muted); font-weight: 600; }
+.parcel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 14px; }
+.form .actions { margin-top: 12px; }
+.ng-invalid.ng-touched:not(form):not(fieldset) { border-color: var(--oc-error) !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 700px) { .position { grid-template-columns: 1fr; } }
