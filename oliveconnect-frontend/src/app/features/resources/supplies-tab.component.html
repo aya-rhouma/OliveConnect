@@ -1,0 +1,137 @@
+<div class="toolbar">
+  <p class="muted">Le stock ne change que par des mouvements : chaque entrée et chaque sortie est tracée.</p>
+  <button type="button" class="btn btn-primary" (click)="creating.set(!creating())">+ Nouvelle fourniture</button>
+</div>
+
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+@if (error(); as message) {
+  <p class="error-text" role="alert">{{ message }}</p>
+}
+
+@if (creating()) {
+  <form class="card editor" (ngSubmit)="create()">
+    <h3>Nouvelle fourniture</h3>
+    <div class="grid">
+      <label class="field">
+        Catégorie
+        <select name="item" [(ngModel)]="draft.item">
+          <option value="NET">{{ labels.supplyItem.NET }}</option>
+          <option value="VIBRATOR">{{ labels.supplyItem.VIBRATOR }}</option>
+        </select>
+      </label>
+      <label class="field">
+        Libellé
+        <input name="label" [(ngModel)]="draft.label" maxlength="120" placeholder="Ex. Filets 10 x 5 m" />
+      </label>
+      <label class="field">
+        Unité
+        <input name="unit" [(ngModel)]="draft.unit" maxlength="20" />
+      </label>
+      <label class="field">
+        Stock initial
+        <input type="number" name="initialQuantity" [(ngModel)]="draft.initialQuantity" min="0" />
+      </label>
+      <label class="field">
+        Seuil d'alerte
+        <input type="number" name="minimumStock" [(ngModel)]="draft.minimumStock" min="0" />
+      </label>
+    </div>
+    @if (actionError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+    <div class="editor-actions">
+      <button type="button" class="btn btn-secondary" (click)="creating.set(false)">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="busy()">Créer</button>
+    </div>
+  </form>
+}
+
+@if (loading() && supplies().length === 0) {
+  <p class="muted">Chargement…</p>
+} @else {
+  <div class="supplies">
+    @for (s of supplies(); track s.code) {
+      <article class="card supply" [class.low]="isLow(s)">
+        <header>
+          <div>
+            <h3>{{ s.label }}</h3>
+            <small class="muted">{{ s.code }} · {{ labels.supplyItem[s.item] }}</small>
+          </div>
+          @if (isLow(s)) {
+            <span class="low-badge">Stock bas</span>
+          }
+        </header>
+
+        <p class="stock"><strong>{{ s.quantityInStock }}</strong> {{ s.unit }} en stock
+          <span class="muted">· seuil {{ s.minimumStock }}</span></p>
+        <div class="gauge" role="img"
+             [attr.aria-label]="s.quantityInStock + ' en stock pour un seuil de ' + s.minimumStock">
+          <span class="fill" [style.width.%]="gauge(s)"></span>
+          <span class="mark" [style.left.%]="thresholdMark(s)"></span>
+        </div>
+
+        <div class="supply-actions">
+          <button type="button" class="btn btn-secondary" (click)="open(s, 'IN')">Approvisionner</button>
+          <button type="button" class="btn btn-secondary" (click)="open(s, 'OUT')">Sortie pour une tournée</button>
+          <button type="button" class="btn btn-secondary" (click)="open(s, 'THRESHOLD')">Seuil</button>
+        </div>
+
+        @if (action()?.code === s.code) {
+          <form class="movement" (ngSubmit)="submit(s)">
+            @if (isOpen(s, 'THRESHOLD')) {
+              <label class="field">Seuil d'alerte
+                <input type="number" name="threshold" [(ngModel)]="threshold" min="0" />
+              </label>
+            } @else {
+              <label class="field">Quantité ({{ s.unit }})
+                <input type="number" name="quantity" [(ngModel)]="quantity" min="1" />
+              </label>
+              @if (isOpen(s, 'IN')) {
+                <label class="field">Fournisseur (facultatif)
+                  <input name="supplier" [(ngModel)]="supplier" maxlength="120" />
+                </label>
+              } @else {
+                <label class="field">Tournée
+                  <select name="tourCode" [(ngModel)]="tourCode">
+                    @for (t of tours(); track t.code) {
+                      <option [value]="t.code">{{ t.code }} — {{ t.date | date: 'dd/MM' }} ({{ labels.tourStatus[t.status] }})</option>
+                    } @empty {
+                      <option value="" disabled>Aucune tournée à venir</option>
+                    }
+                  </select>
+                </label>
+              }
+            }
+            @if (actionError(); as message) {
+              <p class="error-text" role="alert">{{ message }}</p>
+            }
+            <div class="editor-actions">
+              <button type="button" class="btn btn-secondary" (click)="action.set(null)">Annuler</button>
+              <button type="submit" class="btn btn-primary"
+                      [disabled]="busy() || (isOpen(s, 'OUT') && !tourCode)">Valider</button>
+            </div>
+          </form>
+        }
+
+        @if (s.movements.length) {
+          <details>
+            <summary>Derniers mouvements</summary>
+            <ul class="movements">
+              @for (m of recent(s); track $index) {
+                <li [attr.data-type]="m.type">
+                  <strong>{{ m.type === 'IN' ? '+' : '−' }}{{ m.quantity }}</strong>
+                  {{ m.at | date: 'dd/MM/yyyy HH:mm' }}
+                  <span class="muted">{{ m.type === 'IN' ? (m.supplier ?? 'Entrée') : (m.tourCode ?? 'Sortie') }}</span>
+                </li>
+              }
+            </ul>
+          </details>
+        }
+      </article>
+    } @empty {
+      <p class="muted">Aucune fourniture suivie.</p>
+    }
+  </div>
+}

@@ -1,0 +1,129 @@
+<div class="toolbar">
+  <div class="filters">
+    <label>
+      <span class="sr-only">Type</span>
+      <select [(ngModel)]="typeFilter" (ngModelChange)="load()">
+        <option value="">Tous les types</option>
+        @for (t of types; track t) {
+          <option [value]="t">{{ labels.resourceType[t] }}s</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span class="sr-only">Statut</span>
+      <select [(ngModel)]="statusFilter" (ngModelChange)="load()">
+        <option value="">Tous les statuts</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ labels.resourceStatus[s] }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">+ Nouvelle ressource</button>
+</div>
+
+@if (notice(); as message) {
+  <p class="notice" role="status">{{ message }}</p>
+}
+@if (error(); as message) {
+  <p class="error-text" role="alert">{{ message }}</p>
+}
+
+@if (editing() !== null) {
+  <form class="card editor" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h3>{{ editing() ? 'Modifier ' + editing() : 'Nouvelle ressource' }}</h3>
+    <div class="grid">
+      <label class="field">
+        Type
+        <select formControlName="type">
+          @for (t of types; track t) {
+            <option [value]="t">{{ labels.resourceType[t] }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        Nom
+        <input formControlName="name" maxlength="120" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <span class="error-text">Au moins 2 caractères.</span>
+        }
+      </label>
+      <label class="field">
+        Statut
+        <select formControlName="status">
+          @for (s of statuses; track s) {
+            <option [value]="s">{{ labels.resourceStatus[s] }}</option>
+          }
+        </select>
+      </label>
+      @if (isTrailer()) {
+        <label class="field">
+          Capacité (kg)
+          <input type="number" formControlName="capacityKg" min="1" step="100" />
+        </label>
+      }
+      <label class="field">
+        Téléphone
+        <input formControlName="phone" placeholder="+216 20 000 000" />
+        @if (form.controls.phone.touched && form.controls.phone.invalid) {
+          <span class="error-text">8 à 15 chiffres, « + » facultatif.</span>
+        }
+      </label>
+      <label class="field notes">
+        Notes
+        <input formControlName="notes" maxlength="500" placeholder="Ex. révision prévue le 15/12" />
+      </label>
+    </div>
+    @if (formError(); as message) {
+      <p class="error-text" role="alert">{{ message }}</p>
+    }
+    <div class="editor-actions">
+      <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+    </div>
+  </form>
+}
+
+<section class="card">
+  @if (loading() && resources().length === 0) {
+    <p class="muted">Chargement…</p>
+  } @else if (resources().length === 0) {
+    <p class="muted">Aucune ressource pour ces filtres.</p>
+  } @else {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Ressource</th>
+            <th>Type</th>
+            <th>Statut</th>
+            <th class="num">Capacité</th>
+            <th>Contact / notes</th>
+            <th><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of resources(); track r.code) {
+            <tr>
+              <td><strong>{{ r.name }}</strong><small class="muted">{{ r.code }}</small></td>
+              <td>{{ labels.resourceType[r.type] }}</td>
+              <td><span class="badge" [attr.data-status]="r.status">{{ labels.resourceStatus[r.status] }}</span></td>
+              <td class="num">{{ r.capacityKg ? (r.capacityKg | number: '1.0-0') + ' kg' : '—' }}</td>
+              <td>
+                {{ r.phone ?? '' }}
+                @if (r.notes) {
+                  <small class="muted">{{ r.notes }}</small>
+                }
+              </td>
+              <td class="actions">
+                <button type="button" class="btn btn-secondary" (click)="openEdit(r)">Modifier</button>
+                <button type="button" class="btn btn-secondary danger" (click)="remove(r)"
+                        [attr.aria-label]="'Supprimer ' + r.code">Supprimer</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
