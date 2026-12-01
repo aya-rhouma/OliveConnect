@@ -18,7 +18,7 @@
                 [class.active]="tab().key === t.key" (click)="selectTab(t)">{{ t.label }}</button>
       }
     </div>
-    <input class="search" type="search" placeholder="Rechercher (code, verger, délégation, agriculteur)"
+    <input class="search" type="search" placeholder="Rechercher dans cette page (code, verger, délégation…)"
            aria-label="Rechercher" [ngModel]="search()" (ngModelChange)="search.set($event)" />
   </div>
 
@@ -29,9 +29,9 @@
     <p class="error-text" role="alert">{{ message }}</p>
   }
 
-  @if (tab().key === 'todo' && selected().size > 0) {
+  @if (tab().key === 'todo' && selected().length > 0) {
     <div class="plan-bar">
-      <span>{{ selected().size }} demande(s) sélectionnée(s)</span>
+      <span>{{ selected().length }} demande(s) sélectionnée(s)</span>
       <button type="button" class="btn btn-primary" (click)="planTour()">Planifier une tournée</button>
     </div>
   }
@@ -63,7 +63,7 @@
                 @if (tab().key === 'todo') {
                   <td>
                     @if (r.status === 'VALIDATED') {
-                      <input type="checkbox" [checked]="selected().has(r.code)" (change)="toggleSelected(r.code)"
+                      <input type="checkbox" [checked]="isSelected(r.code)" (change)="toggleSelected(r.code)"
                              [attr.aria-label]="'Sélectionner ' + r.code + ' pour une tournée'" />
                     }
                   </td>
@@ -124,6 +124,19 @@
           </tbody>
         </table>
       </div>
+    }
+
+    @if (page(); as p) {
+      @if (p.totalPages > 1) {
+        <nav class="pager" aria-label="Pages de la file">
+          <button type="button" class="btn btn-secondary" [disabled]="p.page === 0 || loading()" (click)="load(p.page - 1)">
+            Précédente
+          </button>
+          <span>Page {{ p.page + 1 }} / {{ p.totalPages }} · {{ p.totalElements }} demande(s)</span>
+          <button type="button" class="btn btn-secondary" [disabled]="p.page + 1 >= p.totalPages || loading()"
+                  (click)="load(p.page + 1)">Suivante</button>
+        </nav>
+      }
     }
   </section>
 </main>

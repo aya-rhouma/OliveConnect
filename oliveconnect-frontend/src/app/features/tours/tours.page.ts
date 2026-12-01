@@ -2,6 +2,8 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { apiErrorMessage } from '../../core/http/api-error';
 import { HarvestRequestService, OrchardOption } from '../harvest-requests/harvest-request.service';
 import { ResourceService } from '../resources/resource.service';
@@ -94,10 +96,20 @@ export class ToursPage implements OnInit {
   ngOnInit(): void {
     const preselected = (this.route.snapshot.queryParamMap.get('demandes') ?? '').split(',').filter(Boolean);
     // chargements indépendants : une liste indisponible ne bloque pas les autres
-    this.requestsApi.queue(['VALIDATED']).subscribe({
-      next: validated => {
-        this.validated.set(validated);
-        this.chosen.set(preselected.filter(c => validated.some(r => r.code === c)));
+    // jusqu'à 200 demandes validées, dans l'ordre de la file (priorité puis date)
+    this.requestsApi.queue(['VALIDATED'], 0, 200).subscribe({
+      next: ({ content: validated }) => {
+        // les demandes choisies sur T48 au-delà des 200 premières sont chargées une par une
+        const missing = preselected.filter(c => !validated.some(r => r.code === c));
+        const extra = missing.length
+          ? forkJoin(missing.map(c => this.requestsApi.get(c).pipe(catchError(() => of(null)))))
+          : of([] as (HarvestRequest | null)[]);
+        extra.subscribe(found => {
+          const added = found.filter((r): r is HarvestRequest => r !== null && r.status === 'VALIDATED');
+          const all = [...validated, ...added];
+          this.validated.set(all);
+          this.chosen.set(preselected.filter(c => all.some(r => r.code === c)));
+        });
       },
       error: e => this.planError.set(apiErrorMessage(e)),
     });
@@ -204,7 +216,7 @@ export class ToursPage implements OnInit {
       next: () => {
         this.cancelling.set(null);
         this.loadWeek();
-        this.requestsApi.queue(['VALIDATED']).subscribe(list => this.validated.set(list));
+        this.requestsApi.queue(['VALIDATED'], 0, 200).subscribe(page => this.validated.set(page.content));
         this.loadAvailable();
       },
       error: e => {

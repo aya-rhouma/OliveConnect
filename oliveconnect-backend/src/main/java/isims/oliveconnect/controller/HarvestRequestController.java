@@ -51,10 +51,18 @@ public class HarvestRequestController {
         return PageResponse.of(service.listMine(currentUser.requireUser(), page, size));
     }
 
-    /** File du responsable de collecte (écran T48) ; par défaut DECLARED et VALIDATED. */
+    /** File du responsable de collecte (écran T48), paginée ; par défaut DECLARED et VALIDATED, 50 par page. */
     @GetMapping("/queue")
-    public List<HarvestRequestDto> queue(@RequestParam(required = false) List<HarvestRequestStatus> status) {
-        return service.queue(status, currentUser.requireUser());
+    public PageResponse<HarvestRequestDto> queue(@RequestParam(required = false) List<HarvestRequestStatus> status,
+                                                 @RequestParam(defaultValue = "0") int page,
+                                                 @RequestParam(defaultValue = "50") int size) {
+        return PageResponse.of(service.queue(status, page, size, currentUser.requireUser()));
+    }
+
+    /** Compteurs de la file (à valider, à planifier, urgentes), sur toute la file et pas seulement la page. */
+    @GetMapping("/queue/counts")
+    public HarvestRequestService.QueueCounts queueCounts() {
+        return service.queueCounts(currentUser.requireUser());
     }
 
     @GetMapping("/{code}")

@@ -3,8 +3,10 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { apiErrorMessage, isVersionConflict } from '../../core/http/api-error';
-import { HarvestRequest, HarvestRequestStatus, LABELS } from '../../shared/models/lot2.models';
-import { HarvestRequestService, OrchardOption } from './harvest-request.service';
+import { HarvestRequest, HarvestRequestStatus, LABELS, Page } from '../../shared/models/lot2.models';
+import { HarvestRequestService, OrchardOption, QueueCounts } from './harvest-request.service';
+
+const PAGE_SIZE = 50;
 
 interface Tab {
   key: string;
@@ -37,17 +39,21 @@ export class RequestsQueuePage implements OnInit {
   protected readonly labels = LABELS;
   protected readonly tabs = TABS;
   protected readonly tab = signal<Tab>(TABS[0]);
-  protected readonly requests = signal<HarvestRequest[]>([]);
+  protected readonly page = signal<Page<HarvestRequest> | null>(null);
+  protected readonly requests = computed(() => this.page()?.content ?? []);
+  /** Compteurs de toute la file, servis par l'API (la liste ne contient qu'une page). */
+  protected readonly counts = signal<QueueCounts>({ declared: 0, validated: 0, urgent: 0 });
   protected readonly orchards = signal<Map<string, OrchardOption>>(new Map());
   protected readonly loading = signal(true);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
   protected readonly busy = signal<string | null>(null);
   protected readonly expanded = signal<string | null>(null);
-  protected readonly selected = signal<ReadonlySet<string>>(new Set());
+  /** Demandes choisies pour une tournée, dans l'ordre du choix ; conservées d'une page à l'autre. */
+  protected readonly selected = signal<readonly string[]>([]);
   protected readonly search = signal('');
 
-  /** Filtre texte sur le code, le verger (code, nom, délégation) et l'agriculteur. */
+  /** Filtre texte sur la page affichée : code, verger (code, nom, délégation) et agriculteur. */
   protected readonly visible = computed(() => {
     const q = this.search().trim().toLowerCase();
     if (!q) return this.requests();
@@ -56,15 +62,6 @@ export class RequestsQueuePage implements OnInit {
       return [r.code, r.orchardCode, r.farmerCode, o?.name, o?.delegation]
         .some(v => v?.toLowerCase().includes(q));
     });
-  });
-
-  protected readonly counts = computed(() => {
-    const list = this.requests();
-    return {
-      declared: list.filter(r => r.status === 'DECLARED').length,
-      validated: list.filter(r => r.status === 'VALIDATED').length,
-      urgent: list.filter(r => r.type === 'URGENT' && (r.status === 'DECLARED' || r.status === 'VALIDATED')).length,
-    };
   });
 
   ngOnInit(): void {
@@ -77,20 +74,24 @@ export class RequestsQueuePage implements OnInit {
 
   protected selectTab(tab: Tab): void {
     this.tab.set(tab);
-    this.selected.set(new Set());
+    this.selected.set([]);
     this.expanded.set(null);
-    this.load();
+    this.load(0);
   }
 
-  protected load(): void {
+  /** Charge une page de la file (la page courante par défaut) et les compteurs. */
+  protected load(index = this.page()?.page ?? 0): void {
     this.loading.set(true);
     this.error.set(null);
-    this.api.queue(this.tab().statuses).subscribe({
-      next: list => {
-        this.requests.set(list);
-        // on ne garde sélectionnées que les demandes encore validées
-        const still = new Set(list.filter(r => r.status === 'VALIDATED').map(r => r.code));
-        this.selected.update(s => new Set([...s].filter(c => still.has(c))));
+    this.api.queueCounts().subscribe({ next: c => this.counts.set(c), error: () => { /* compteurs facultatifs */ } });
+    this.api.queue(this.tab().statuses, index, PAGE_SIZE).subscribe({
+      next: page => {
+        // page vidée par une action (dernière demande validée ou annulée) : on revient à la précédente
+        if (page.content.length === 0 && page.page > 0) return this.load(page.page - 1);
+        this.page.set(page);
+        // une demande de cette page qui n'est plus validée ne peut plus partir en tournée
+        const notValidated = new Set(page.content.filter(r => r.status !== 'VALIDATED').map(r => r.code));
+        this.selected.update(list => list.filter(c => !notValidated.has(c)));
         this.loading.set(false);
       },
       error: e => {
@@ -111,18 +112,16 @@ export class RequestsQueuePage implements OnInit {
   }
 
   protected toggleSelected(code: string): void {
-    this.selected.update(s => {
-      const next = new Set(s);
-      if (next.has(code)) next.delete(code);
-      else next.add(code);
-      return next;
-    });
+    this.selected.update(list => (list.includes(code) ? list.filter(c => c !== code) : [...list, code]));
   }
 
-  /** Ouvre la planification de tournée (T53) avec les demandes choisies, dans l'ordre de la file. */
+  protected isSelected(code: string): boolean {
+    return this.selected().includes(code);
+  }
+
+  /** Ouvre la planification de tournée (T53) avec les demandes choisies, dans l'ordre du choix. */
   protected planTour(): void {
-    const codes = this.requests().filter(r => this.selected().has(r.code)).map(r => r.code);
-    void this.router.navigate(['/collectes/tournees'], { queryParams: { demandes: codes.join(',') } });
+    void this.router.navigate(['/collectes/tournees'], { queryParams: { demandes: this.selected().join(',') } });
   }
 
   protected toggleDetail(code: string): void {

@@ -12,6 +12,13 @@ export interface OrchardOption {
   delegation: string;
 }
 
+/** Compteurs affichés au-dessus de la file du responsable. */
+export interface QueueCounts {
+  declared: number;
+  validated: number;
+  urgent: number;
+}
+
 /** API des demandes de récolte (T28) : /api/harvest-requests. */
 @Injectable({ providedIn: 'root' })
 export class HarvestRequestService {
@@ -33,11 +40,16 @@ export class HarvestRequestService {
     return this.http.get<Page<HarvestRequest>>(`${this.base}/mine`, { params: { page, size } });
   }
 
-  /** File du responsable de collecte (écran T48), triée par priorité puis date souhaitée. */
-  queue(statuses: HarvestRequestStatus[] = []): Observable<HarvestRequest[]> {
-    let params = new HttpParams();
+  /** File du responsable de collecte (écran T48), paginée et triée par priorité puis date souhaitée. */
+  queue(statuses: HarvestRequestStatus[] = [], page = 0, size = 50): Observable<Page<HarvestRequest>> {
+    let params = new HttpParams().set('page', page).set('size', size);
     for (const s of statuses) params = params.append('status', s);
-    return this.http.get<HarvestRequest[]>(`${this.base}/queue`, { params });
+    return this.http.get<Page<HarvestRequest>>(`${this.base}/queue`, { params });
+  }
+
+  /** Compteurs de toute la file (pas seulement la page affichée). */
+  queueCounts(): Observable<QueueCounts> {
+    return this.http.get<QueueCounts>(`${this.base}/queue/counts`);
   }
 
   get(code: string): Observable<HarvestRequest> {
