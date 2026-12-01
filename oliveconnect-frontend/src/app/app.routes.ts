@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, roleGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
 
 const comingSoon = () => import('./features/placeholder/coming-soon.page').then(m => m.ComingSoonPage);
 
@@ -8,6 +8,7 @@ export const routes: Routes = [
   {
     path: 'connexion',
     title: 'Connexion — OliveConnect',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/authentication/login.page').then(m => m.LoginPage),
   },
 

@@ -14,7 +14,7 @@ const STORAGE_KEY = 'oliveconnect.session';
 
 /**
  * Session JWT (connexion du lot 1, T21) : POST /api/auth/login renvoie le jeton, gardé dans
- * sessionStorage (effacé à la fermeture du navigateur) et ajouté aux requêtes par authInterceptor.
+ * localStorage (partagé entre les onglets) et ajouté aux requêtes par authInterceptor.
  * Base commune de la coquille (T40) et de l'écran de connexion (T43).
  */
 @Injectable({ providedIn: 'root' })
@@ -22,6 +22,16 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly session = signal<Session | null>(AuthService.restore());
+
+  constructor() {
+    // Une déconnexion ou une expiration dans un onglet invalide aussi les autres onglets.
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', event => {
+        if (event.key !== STORAGE_KEY) return;
+        this.session.set(event.newValue ? AuthService.parseSession(event.newValue) : null);
+      });
+    }
+  }
 
   readonly user = computed(() => this.session()?.user ?? null);
   readonly isLoggedIn = computed(() => this.session() !== null);
@@ -39,7 +49,7 @@ export class AuthService {
     return this.http.post<LoginResponse>('/api/auth/login', { email: email.trim(), password }).pipe(
       tap(r => {
         const s: Session = { token: r.token, expiresAt: Date.now() + r.expiresInMs, user: r.user };
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
         this.session.set(s);
       }),
     );
@@ -68,16 +78,30 @@ export class AuthService {
   }
 
   private clear(): void {
-    sessionStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY);
     this.session.set(null);
   }
 
   private static restore(): Session | null {
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw) as Session;
-      return s.expiresAt > Date.now() ? s : null;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return AuthService.parseSession(raw);
+      // Migre une session antérieure au changement de stockage de cet onglet.
+      const previous = sessionStorage.getItem(STORAGE_KEY);
+      if (!previous) return null;
+      const migrated = AuthService.parseSession(previous);
+      if (migrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      sessionStorage.removeItem(STORAGE_KEY);
+      return migrated;
+    } catch {
+      return null;
+    }
+  }
+
+  private static parseSession(raw: string): Session | null {
+    try {
+      const session = JSON.parse(raw) as Session;
+      return session.token && session.user && session.expiresAt > Date.now() ? session : null;
     } catch {
       return null;
     }
