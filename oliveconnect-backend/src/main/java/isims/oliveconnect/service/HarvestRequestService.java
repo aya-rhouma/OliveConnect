@@ -213,14 +213,38 @@ public class HarvestRequestService {
         return new PageImpl<>(toDtos(found.getContent()), found.getPageable(), found.getTotalElements());
     }
 
-    /** File du responsable de collecte : priorité puis date souhaitée (index status/priority/desiredDate). */
-    public List<HarvestRequestDto> queue(Collection<HarvestRequestStatus> statuses, AppUser actor) {
+    /** Taille de page maximale de la file (la planification T53 charge jusqu'à 200 demandes validées). */
+    static final int QUEUE_MAX_PAGE_SIZE = 200;
+
+    /**
+     * File du responsable de collecte, paginée : priorité puis date souhaitée (index
+     * status/priority/desiredDate). Sans pagination, 100 000 demandes donnaient ~9 500 lignes à l'écran.
+     */
+    public Page<HarvestRequestDto> queue(Collection<HarvestRequestStatus> statuses, int page, int size, AppUser actor) {
+        requireQueueAccess(actor);
+        Collection<HarvestRequestStatus> wanted = statuses == null || statuses.isEmpty()
+                ? List.of(HarvestRequestStatus.DECLARED, HarvestRequestStatus.VALIDATED) : statuses;
+        Page<HarvestRequest> found = requests.findByStatusInOrderByPriorityAscDesiredDateAsc(wanted,
+                PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, QUEUE_MAX_PAGE_SIZE)));
+        return new PageImpl<>(toDtos(found.getContent()), found.getPageable(), found.getTotalElements());
+    }
+
+    /** Compteurs affichés au-dessus de la file, indépendants de la page affichée. */
+    public QueueCounts queueCounts(AppUser actor) {
+        requireQueueAccess(actor);
+        return new QueueCounts(
+                requests.countByStatus(HarvestRequestStatus.DECLARED),
+                requests.countByStatus(HarvestRequestStatus.VALIDATED),
+                requests.countByTypeAndStatusIn(HarvestRequestType.URGENT,
+                        List.of(HarvestRequestStatus.DECLARED, HarvestRequestStatus.VALIDATED)));
+    }
+
+    public record QueueCounts(long declared, long validated, long urgent) {}
+
+    private static void requireQueueAccess(AppUser actor) {
         if (!actor.hasAnyRole(AppUser.COLLECTION_MANAGER, AppUser.ADMIN, AppUser.TEAM_LEADER)) {
             throw new AccessDeniedException("File réservée au responsable de collecte");
         }
-        Collection<HarvestRequestStatus> wanted = statuses == null || statuses.isEmpty()
-                ? List.of(HarvestRequestStatus.DECLARED, HarvestRequestStatus.VALIDATED) : statuses;
-        return toDtos(requests.findByStatusInOrderByPriorityAscDesiredDateAsc(wanted));
     }
 
     // ---------------------------------------------------------------- interne

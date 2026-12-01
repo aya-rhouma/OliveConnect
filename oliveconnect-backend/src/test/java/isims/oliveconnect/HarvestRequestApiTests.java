@@ -5,6 +5,7 @@ import isims.oliveconnect.repository.NotificationRepository;
 import isims.oliveconnect.repository.OperationHistoryRepository;
 import org.bson.Document;
 import org.bson.types.ObjectId;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,6 +50,15 @@ class HarvestRequestApiTests {
     private ObjectId insert(String collection, Document doc) {
         mongo.getCollection(collection).insertOne(doc);
         return doc.getObjectId("_id");
+    }
+
+    /**
+     * Nettoyage après chaque test : les vergers et pressoirs minimaux insérés ici (sans position)
+     * ne doivent pas rester dans la base de test partagée, où ils feraient échouer les tests du lot 1 (carte GeoJSON).
+     */
+    @AfterEach
+    void cleanSharedCollections() {
+        for (String c : new String[]{"users", "farmers", "orchards"}) mongo.getCollection(c).deleteMany(new Document());
     }
 
     @BeforeEach
@@ -183,11 +193,41 @@ class HarvestRequestApiTests {
 
         mvc.perform(get("/api/harvest-requests/queue").with(RESPONSABLE))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].code").value("REQ-003"))
-                .andExpect(jsonPath("$[1].code").value("REQ-002"))
-                .andExpect(jsonPath("$[2].code").value("REQ-004"))
-                .andExpect(jsonPath("$[3].code").value("REQ-001"));
+                .andExpect(jsonPath("$.content[0].code").value("REQ-003"))
+                .andExpect(jsonPath("$.content[1].code").value("REQ-002"))
+                .andExpect(jsonPath("$.content[2].code").value("REQ-004"))
+                .andExpect(jsonPath("$.content[3].code").value("REQ-001"))
+                .andExpect(jsonPath("$.totalElements").value(4));
         mvc.perform(get("/api/harvest-requests/queue").param("status", "VALIDATED").with(RESPONSABLE))
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void fileDuResponsablePagineeEtCompteurs() throws Exception {
+        declare(AGRI_A, "ORCH-001", "PLANNED", "LOW", LocalDate.now().plusDays(2).toString());
+        declare(AGRI_A, "ORCH-001", "URGENT", "HIGH", LocalDate.now().plusDays(9).toString());
+        declare(AGRI_B, "ORCH-002", "URGENT", "HIGH", LocalDate.now().plusDays(4).toString());
+        declare(AGRI_B, "ORCH-002", "PLANNED", "MEDIUM", LocalDate.now().plusDays(1).toString());
+        mvc.perform(patch("/api/harvest-requests/REQ-004/status").with(RESPONSABLE).contentType(MediaType.APPLICATION_JSON)
+                        .content(statusChange("VALIDATED", 0)))
+                .andExpect(status().isOk());
+
+        // page 2 de taille 2 : la suite de l'ordre priorité puis date (REQ-003, REQ-002 | REQ-004, REQ-001)
+        mvc.perform(get("/api/harvest-requests/queue").param("page", "1").param("size", "2").with(RESPONSABLE))
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].code").value("REQ-004"))
+                .andExpect(jsonPath("$.content[1].code").value("REQ-001"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.totalElements").value(4))
+                .andExpect(jsonPath("$.totalPages").value(2));
+        // la taille est bornée à 200
+        mvc.perform(get("/api/harvest-requests/queue").param("size", "5000").with(RESPONSABLE))
+                .andExpect(jsonPath("$.size").value(200));
+        mvc.perform(get("/api/harvest-requests/queue/counts").with(RESPONSABLE))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.declared").value(3))
+                .andExpect(jsonPath("$.validated").value(1))
+                .andExpect(jsonPath("$.urgent").value(2));
+        mvc.perform(get("/api/harvest-requests/queue/counts").with(AGRI_A)).andExpect(status().isForbidden());
     }
 }
