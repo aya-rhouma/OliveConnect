@@ -1,0 +1,11 @@
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+80,443/tcp (Nginx Full)    ALLOW IN    Anywhere                  
+22/tcp                     ALLOW IN    127.0.0.1                  # membre 1 (exemple local)
+80,443/tcp (Nginx Full (v6)) ALLOW IN    Anywhere (v6)             
+
