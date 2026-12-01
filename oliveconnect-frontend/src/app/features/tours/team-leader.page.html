@@ -1,0 +1,101 @@
+<main class="page">
+  <h1>Mes tournées</h1>
+  <p class="intro">Démarrez la tournée le jour venu, puis indiquez pour chaque verger la quantité ramassée.</p>
+
+  @if (notice(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+  @if (error(); as message) {
+    <p class="error-text" role="alert">{{ message }}</p>
+  }
+
+  @if (loading() && tours().length === 0) {
+    <p class="muted">Chargement…</p>
+  } @else {
+    @for (t of active(); track t.code) {
+      <article class="card tour" [attr.data-status]="t.status">
+        <header>
+          <div>
+            <h2>{{ t.code }}</h2>
+            <p class="when">{{ t.date | date: 'EEEE d MMMM' }}
+              @if (t.date === today) { <strong>· aujourd'hui</strong> }</p>
+          </div>
+          <span class="status" [attr.data-status]="t.status">{{ labels.tourStatus[t.status] }}</span>
+        </header>
+        <p class="muted meta">
+          {{ t.stops.length }} arrêt(s) · {{ t.resourceCodes.join(', ') }}
+          @if (t.pressCode) { · pressoir {{ t.pressCode }} }
+        </p>
+
+        @if (t.status === 'PLANNED') {
+          @if (canStart(t)) {
+            <button type="button" class="btn btn-primary big" [disabled]="busy() === t.code" (click)="start(t)">
+              Démarrer la tournée
+            </button>
+          } @else {
+            <p class="muted">Vous pourrez la démarrer le {{ t.date | date: 'dd/MM' }}.</p>
+          }
+        }
+
+        <ol class="stops">
+          @for (s of t.stops; track s.order) {
+            <li class="stop" [attr.data-status]="s.status">
+              <div class="stop-head">
+                <span class="order">{{ s.order }}</span>
+                <div class="stop-info">
+                  <strong>{{ orchardLabel(s.orchardCode) }}</strong>
+                  <small class="muted">{{ s.requestCode }}
+                    @if (estimate(s.requestCode); as r) { · {{ r.estimatedQuantityKg | number: '1.0-0' }} kg estimés }</small>
+                  @if (estimate(s.requestCode)?.comment; as comment) {
+                    <small class="comment">« {{ comment }} »</small>
+                  }
+                </div>
+                @if (s.status !== 'PENDING') {
+                  <span class="stop-status" [attr.data-status]="s.status">
+                    {{ labels.stopStatus[s.status] }}
+                    @if (s.collectedQuantityKg !== null) { · {{ s.collectedQuantityKg | number: '1.0-0' }} kg }
+                  </span>
+                }
+              </div>
+
+              @if (t.status === 'IN_PROGRESS' && s.status === 'PENDING') {
+                <div class="report">
+                  <label>
+                    <span class="sr-only">Quantité ramassée (kg) pour l'arrêt {{ s.order }}</span>
+                    <input type="number" inputmode="numeric" min="0" step="10" placeholder="kg ramassés"
+                           [(ngModel)]="quantities[key(t, s)]" />
+                  </label>
+                  <button type="button" class="btn btn-primary" [disabled]="busy() === key(t, s)"
+                          (click)="report(t, s, 'DONE')">Fait</button>
+                  <button type="button" class="btn btn-secondary" [disabled]="busy() === key(t, s)"
+                          (click)="report(t, s, 'SKIPPED')">Sauter</button>
+                </div>
+              }
+            </li>
+          }
+        </ol>
+
+        @if (t.status === 'IN_PROGRESS') {
+          <div class="finish">
+            <span><strong>{{ collected(t) | number: '1.0-0' }} kg</strong> ramassés
+              @if (pending(t) > 0) { · {{ pending(t) }} arrêt(s) restant(s) }</span>
+            <button type="button" class="btn btn-primary big" [disabled]="pending(t) > 0 || busy() === t.code"
+                    (click)="complete(t)">Terminer la tournée</button>
+          </div>
+        }
+      </article>
+    } @empty {
+      <section class="card">
+        <p class="muted">Aucune tournée à faire pour le moment.</p>
+      </section>
+    }
+
+    @if (done().length > 0) {
+      <h2 class="past-title">Tournées terminées</h2>
+      @for (t of done(); track t.code) {
+        <p class="past">{{ t.code }} · {{ t.date | date: 'dd/MM' }} · {{ collected(t) | number: '1.0-0' }} kg
+          · {{ t.stops.length }} arrêt(s)</p>
+      }
+    }
+  }
+</main>

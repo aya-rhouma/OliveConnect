@@ -70,6 +70,12 @@ export const routes: Routes = [
             loadComponent: () => import('./features/resources/resources.page').then(m => m.ResourcesPage),
           },
           {
+            path: 'chef-equipe',
+            title: 'Mes tournées — OliveConnect',
+            canActivate: [roleGuard('ADMIN', 'TEAM_LEADER')],
+            loadComponent: () => import('./features/tours/team-leader.page').then(m => m.TeamLeaderPage),
+          },
+          {
             path: '**',
             title: 'Collectes — OliveConnect',
             loadComponent: () => import('./features/collectes/collectes-home.page').then(m => m.CollectesHomePage),
