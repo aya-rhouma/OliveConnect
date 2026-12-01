@@ -1,0 +1,42 @@
+# /etc/systemd/system/oliveconnect-backend.service — T66 (membre 2)
+# Backend Spring Boot d'OliveConnect, lancé au démarrage de la VM et relancé en cas d'erreur.
+# Les secrets (URI MongoDB, secret JWT) sont dans /etc/oliveconnect/backend.env, jamais dans Git.
+# Procédure complète : docs/hebergement/backend.md
+
+[Unit]
+Description=OliveConnect - backend Spring Boot
+Documentation=https://github.com/aya-rhouma/OliveConnect/blob/main/docs/hebergement/backend.md
+# MongoDB tourne sur la même VM (T64) : on démarre après lui
+After=network-online.target mongod.service
+Wants=network-online.target
+# pas plus de 5 redémarrages en 10 minutes : au-delà, l'erreur est durable, voir journalctl
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=oliveconnect
+Group=oliveconnect
+WorkingDirectory=/opt/oliveconnect
+EnvironmentFile=/etc/oliveconnect/backend.env
+# Mémoire : à adapter à la forme de la VM (E2.1.Micro = 1 Go en tout : -Xmx384m ; Ampere A1 : -Xmx1g)
+ExecStart=/usr/bin/java -Xms128m -Xmx512m -jar /opt/oliveconnect/oliveconnect-backend.jar
+# 143 = arrêt normal par SIGTERM (systemctl stop), à ne pas compter comme une erreur
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=30
+# Logs : sortie standard -> journald (le projet n'utilise pas Log4j2) ; journalctl -u oliveconnect-backend
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=oliveconnect-backend
+
+# Durcissement : le service ne peut ni élever ses droits ni écrire hors de son dossier
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/oliveconnect
+
+[Install]
+WantedBy=multi-user.target

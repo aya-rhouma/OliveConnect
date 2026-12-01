@@ -1,2 +1,6 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+# scripts shell exécutés sur la VM Ubuntu (T67) : toujours en fins de ligne LF, même sous Windows
+*.sh text eol=lf
+# fichiers copiés tels quels sur la VM (service systemd, modèle de secrets, journald) : LF obligatoire
+deploy/** text eol=lf
