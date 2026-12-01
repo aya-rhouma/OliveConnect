@@ -2,6 +2,7 @@ package isims.oliveconnect.service;
 
 import isims.oliveconnect.dto.JwtResponseDto;
 import isims.oliveconnect.dto.LoginRequestDto;
+import isims.oliveconnect.dto.RegistrationRequestDto;
 import isims.oliveconnect.dto.UserDto;
 import isims.oliveconnect.entity.User;
 import isims.oliveconnect.exception.ResourceNotFoundException;
@@ -23,13 +24,15 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final FarmerAccess farmerAccess;
+    private final UserService userService;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                       JwtService jwtService, FarmerAccess farmerAccess) {
+                       JwtService jwtService, FarmerAccess farmerAccess, UserService userService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.farmerAccess = farmerAccess;
+        this.userService = userService;
     }
 
     /** Même message pour email inconnu, compte désactivé ou mot de passe faux (pas d'énumération de comptes). */
@@ -38,6 +41,14 @@ public class AuthService {
                 .filter(User::isEnabled)
                 .filter(u -> passwordEncoder.matches(request.password(), u.getPasswordHash()))
                 .orElseThrow(() -> new BadCredentialsException(INVALID_CREDENTIALS));
+        return tokenResponse(user);
+    }
+
+    public JwtResponseDto register(RegistrationRequestDto request) {
+        return tokenResponse(userService.register(request));
+    }
+
+    private JwtResponseDto tokenResponse(User user) {
         return new JwtResponseDto(jwtService.generateToken(user), "Bearer",
                 jwtService.getExpirationMs(), UserDto.from(user));
     }

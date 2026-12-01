@@ -23,6 +23,8 @@
       {{ submitting() ? 'Connexion…' : 'Se connecter' }}
     </button>
 
+    <p class="register-link">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>
+
     @if (demoAccounts.length) {
       <section class="demo" aria-label="Comptes de démonstration">
         <p>Comptes de démonstration (mot de passe commun) :</p>

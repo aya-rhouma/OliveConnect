@@ -7,9 +7,9 @@
       Menu
     </button>
 
-    <nav id="main-nav" aria-label="Navigation principale" [class.open]="menuOpen()">
+    <nav id="main-nav" aria-label="Navigation principale" [class.open]="menuOpen()" [class.field-nav]="auth.hasRole('FARMER', 'TEAM_LEADER')">
       @for (item of items(); track item.path) {
-        @if (item.path === '/referentiels') {
+        @if (item.path === '/alertes' && !auth.hasRole('FARMER', 'TEAM_LEADER')) {
           <span class="nav-line-break" aria-hidden="true"></span>
         }
         <a [routerLink]="item.path" routerLinkActive="active" (click)="menuOpen.set(false)">{{ item.label }}</a>
@@ -18,6 +18,9 @@
 
     @if (auth.user(); as user) {
       <div class="account">
+        <a class="help-link" [routerLink]="['/aide']" [queryParams]="{ page: router.url }" aria-label="Aide contextuelle">
+          <span aria-hidden="true">?</span> Aide
+        </a>
         <app-notification-bell />
         <span class="who">
           <strong>{{ user.fullName }}</strong>
@@ -31,4 +34,19 @@
   <div class="content">
     <router-outlet />
   </div>
+
+  @if (tourOpen()) {
+    <div class="tour-backdrop">
+      <section class="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+        <div class="tour-topline"><span>VISITE GUIDÉE</span><button type="button" class="tour-close" (click)="closeTour()" aria-label="Fermer la visite">×</button></div>
+        <div class="tour-progress" aria-label="Progression de la visite">
+          @for (step of tourSteps; track $index) { <span [class.current]="$index === tourStep()"></span> }
+        </div>
+        <p class="tour-count">ÉTAPE {{ tourStep() + 1 }} / {{ tourSteps.length }}</p>
+        <h2 id="tour-title">{{ tourSteps[tourStep()].title }}</h2>
+        <p class="tour-copy">{{ tourSteps[tourStep()].text }}</p>
+        <div class="tour-actions"><button type="button" class="tour-later" (click)="closeTour()">Plus tard</button><button type="button" class="tour-next" (click)="nextTourStep()">{{ tourStep() === tourSteps.length - 1 ? 'Terminer' : 'Suivant' }} <span aria-hidden="true">→</span></button></div>
+      </section>
+    </div>
+  }
 </div>

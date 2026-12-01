@@ -82,6 +82,9 @@ button[type='submit']:disabled {
   color: #6b6b6b;
 }
 
+.register-link { margin: 9px 0 0; color: #6b6b6b; text-align: center; font-size: .85rem; }
+.register-link a { color: #4b5d23; font-weight: 700; text-decoration: underline; }
+
 .demo p {
   margin: 0 0 6px;
 }

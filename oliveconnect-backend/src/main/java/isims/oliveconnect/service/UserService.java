@@ -1,9 +1,12 @@
 package isims.oliveconnect.service;
 
+import isims.oliveconnect.dto.RegistrationRequestDto;
 import isims.oliveconnect.dto.UserCreateDto;
 import isims.oliveconnect.dto.UserDto;
 import isims.oliveconnect.dto.UserUpdateDto;
+import isims.oliveconnect.entity.Farmer;
 import isims.oliveconnect.entity.User;
+import isims.oliveconnect.entity.enums.FarmerStatus;
 import isims.oliveconnect.entity.enums.DataOrigin;
 import isims.oliveconnect.entity.enums.Role;
 import isims.oliveconnect.exception.BadRequestException;
@@ -20,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -69,6 +73,66 @@ public class UserService {
         user.setCreatedAt(now);
         user.setUpdatedAt(now);
         return UserDto.from(insert(user));
+    }
+
+    /** Crée un compte public parmi les rôles autorisés et associe les informations d'agriculteur. */
+    public User register(RegistrationRequestDto request) {
+        EnumSet<Role> selfServiceRoles = EnumSet.of(
+                Role.FARMER, Role.COLLECTION_MANAGER, Role.TEAM_LEADER, Role.LOGISTICS_MANAGER);
+        if (!selfServiceRoles.contains(request.role())) {
+            throw new BadRequestException("Ce rôle n'est pas disponible lors de l'inscription");
+        }
+        String email = normalizeEmail(request.email());
+        if (users.existsByEmail(email)) {
+            throw new DuplicateResourceException("Un compte existe déjà avec l'adresse " + email);
+        }
+        ObjectId farmerId = request.role() == Role.FARMER ? createFarmerForRegistration(request) : null;
+        User user = new User();
+        user.setEmail(email);
+        user.setPasswordHash(encoder.encode(request.password()));
+        user.setFullName(request.fullName().trim());
+        user.setRole(request.role());
+        user.setFarmerId(farmerId);
+        user.setEnabled(true);
+        user.setDataOrigin(DataOrigin.USER_ENTRY);
+        Instant now = Lot1Support.now();
+        user.setCreatedAt(now);
+        user.setUpdatedAt(now);
+        return insert(user);
+    }
+
+    private ObjectId createFarmerForRegistration(RegistrationRequestDto request) {
+        if (request.phone() == null || request.phone().isBlank()
+                || request.governorate() == null || request.governorate().isBlank()
+                || request.delegation() == null || request.delegation().isBlank()) {
+            throw new BadRequestException("Téléphone, gouvernorat et délégation sont obligatoires pour un agriculteur");
+        }
+        String[] names = request.fullName().trim().split("\\s+", 2);
+        if (names.length < 2) {
+            throw new BadRequestException("Pour un compte agriculteur, indiquez le prénom et le nom");
+        }
+        Farmer farmer = new Farmer();
+        farmer.setFirstName(names[0]);
+        farmer.setLastName(names[1]);
+        farmer.setPhone(request.phone().trim());
+        Farmer.Address address = new Farmer.Address();
+        address.setGovernorate(request.governorate().trim());
+        address.setDelegation(request.delegation().trim());
+        farmer.setAddress(address);
+        farmer.setStatus(FarmerStatus.ACTIVE);
+        farmer.setDataOrigin(DataOrigin.USER_ENTRY);
+        Instant now = Lot1Support.now();
+        farmer.setCreatedAt(now);
+        farmer.setUpdatedAt(now);
+        for (int attempt = 0; attempt < Lot1Support.CODE_ATTEMPTS; attempt++) {
+            farmer.setCode(Lot1Support.newCode(isims.oliveconnect.config.CodeConvention.FARMER));
+            try {
+                return farmers.insert(farmer).getId();
+            } catch (DuplicateKeyException e) {
+                // Retente si le code métier généré entre en collision.
+            }
+        }
+        throw new DuplicateResourceException("Impossible de créer la fiche agriculteur, réessayez");
     }
 
     /** Seuls les champs renseignés sont modifiés ; l'adresse e-mail ne change pas. */

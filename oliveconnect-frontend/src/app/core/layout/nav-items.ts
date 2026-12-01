@@ -18,11 +18,11 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Mon espace', path: '/collectes/mes-demandes', roles: ['FARMER'] },
   { label: 'Demandes', path: '/collectes/demandes', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
   { label: 'Tournées', path: '/collectes/tournees', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
-  { label: "Vue équipe", path: '/collectes/chef-equipe', roles: ['ADMIN', 'TEAM_LEADER'] },
+  { label: 'Mon espace', path: '/collectes/chef-equipe', roles: ['TEAM_LEADER'] },
   { label: 'Ressources', path: '/collectes/ressources', roles: ['ADMIN', 'LOGISTICS_MANAGER'] },
 
   // Lot 1 : exploitations, alertes, accès
-  { label: 'Vergers', path: '/vergers', roles: ['ADMIN', 'FARMER', 'COLLECTION_MANAGER'] },
+  { label: 'Vergers', path: '/vergers', roles: ['ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER'] },
   { label: 'Alertes', path: '/alertes', roles: ['ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER'] },
   { label: 'Référentiels', path: '/referentiels', roles: ['ADMIN', 'COLLECTION_MANAGER'] },
   { label: 'Comptes', path: '/admin/comptes', roles: ['ADMIN'] },
@@ -31,5 +31,5 @@ export const NAV_ITEMS: NavItem[] = [
   // Lot 3 : pressoirs, carte, tableau de bord
   { label: 'Capacité pressoirs', path: '/pressoirs/capacite', roles: ['ADMIN', 'PRESS_MANAGER'] },
   { label: 'Carte', path: '/carte' },
-  { label: 'Pesées', path: '/pesees', roles: ['FARMER'] },
+  { label: 'Pesées', path: '/pesees', roles: ['FARMER', 'TEAM_LEADER'] },
 ];

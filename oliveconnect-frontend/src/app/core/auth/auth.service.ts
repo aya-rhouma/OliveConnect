@@ -48,11 +48,19 @@ export class AuthService {
   login(email: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>('/api/auth/login', { email: email.trim(), password }).pipe(
       tap(r => {
-        const s: Session = { token: r.token, expiresAt: Date.now() + r.expiresInMs, user: r.user };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-        this.session.set(s);
+        this.completeLogin(r);
       }),
     );
+  }
+
+  completeLogin(response: LoginResponse): void {
+    const session: Session = {
+      token: response.token,
+      expiresAt: Date.now() + response.expiresInMs,
+      user: response.user,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    this.session.set(session);
   }
 
   /** Déconnexion, puis retour à l'écran de connexion (avec la page à rouvrir si fournie). */

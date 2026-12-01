@@ -106,7 +106,7 @@
         <option value="">Toutes les délégations</option>
         @for (d of delegations(); track d) { <option [value]="d">{{ d }}</option> }
       </select>
-      <button type="button" class="btn btn-primary" (click)="startNew()">Nouveau verger</button>
+      @if (!isReadOnly()) { <button type="button" class="btn btn-primary" (click)="startNew()">Nouveau verger</button> }
     </div>
   }
 
@@ -143,8 +143,10 @@
                 <td class="num">{{ o.maturityLevel ?? '—' }}</td>
                 <td class="num">{{ o.parcels.length }}</td>
                 <td class="actions">
-                  <button type="button" class="btn btn-secondary" (click)="startEdit(o)">Modifier</button>
-                  <button type="button" class="btn btn-danger" (click)="remove(o)">Supprimer</button>
+                  @if (!isReadOnly()) {
+                    <button type="button" class="btn btn-secondary" (click)="startEdit(o)">Modifier</button>
+                    <button type="button" class="btn btn-danger" (click)="remove(o)">Supprimer</button>
+                  }
                 </td>
               </tr>
               @if (expanded() === o.code) {

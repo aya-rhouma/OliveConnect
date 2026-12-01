@@ -28,6 +28,7 @@ export class OrchardsPage implements OnInit {
   protected readonly irrigationLabels = IRRIGATION_LABELS;
   protected readonly irrigationOptions: Irrigation[] = ['RAINFED', 'IRRIGATED'];
   protected readonly isFarmer = computed(() => this.auth.hasRole('FARMER'));
+  protected readonly isReadOnly = computed(() => this.auth.hasRole('TEAM_LEADER'));
 
   protected readonly orchards = signal<Orchard[]>([]);
   protected readonly varieties = signal<Variety[]>([]);
@@ -81,7 +82,7 @@ export class OrchardsPage implements OnInit {
       next: v => this.varieties.set(v),
       error: e => this.error.set(apiErrorMessage(e)),
     });
-    if (!this.isFarmer()) {
+    if (!this.isFarmer() && !this.isReadOnly()) {
       this.api.farmers().subscribe({
         next: f => this.farmers.set(f),
         error: () => { /* le code de l'agriculteur reste affiché si la liste ne charge pas */ },

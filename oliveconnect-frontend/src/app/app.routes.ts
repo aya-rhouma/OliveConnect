@@ -16,6 +16,12 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./features/authentication/login.page').then(m => m.LoginPage),
   },
+  {
+    path: 'inscription',
+    title: 'Créer un compte — OliveConnect',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/authentication/registration.page').then(m => m.RegistrationPage),
+  },
 
   // Intranet : tout ce qui est sous la coquille exige une connexion (T40).
   {
@@ -27,6 +33,11 @@ export const routes: Routes = [
         path: 'accueil',
         title: 'Accueil — OliveConnect',
         loadComponent: () => import('./features/home/home.page').then(m => m.HomePage),
+      },
+      {
+        path: 'aide',
+        title: 'Aide — OliveConnect',
+        loadComponent: () => import('./features/help/help.page').then(m => m.HelpPage),
       },
       {
         path: 'tableau-de-bord',
@@ -98,7 +109,7 @@ export const routes: Routes = [
       {
         path: 'vergers',
         title: 'Vergers — OliveConnect',
-        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER')],
+        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER')],
         loadComponent: () => import('./features/orchards/orchards.page').then(m => m.OrchardsPage),
       },
       {
