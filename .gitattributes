@@ -4,3 +4,4 @@
 *.sh text eol=lf
 # fichiers copiés tels quels sur la VM (service systemd, modèle de secrets, journald) : LF obligatoire
 deploy/** text eol=lf
+*.sh text eol=lf
