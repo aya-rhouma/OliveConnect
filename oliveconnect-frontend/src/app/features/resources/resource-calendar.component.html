@@ -1,0 +1,90 @@
+<div class="cal-toolbar">
+  <div class="nav">
+    <button type="button" class="btn btn-secondary" (click)="shift(-1)" aria-label="Période précédente">←</button>
+    <button type="button" class="btn btn-secondary" (click)="goToday()">Aujourd'hui</button>
+    <button type="button" class="btn btn-secondary" (click)="shift(1)" aria-label="Période suivante">→</button>
+    <strong class="period">{{ from() | date: 'dd/MM' }} – {{ dates()[dates().length - 1] | date: 'dd/MM/yyyy' }}</strong>
+  </div>
+  <div class="options">
+    <label>
+      <span class="sr-only">Type de ressource</span>
+      <select (change)="setType($any($event.target).value)">
+        <option value="" [selected]="typeFilter() === ''">Toutes les ressources</option>
+        @for (t of types; track t) {
+          <option [value]="t" [selected]="typeFilter() === t">{{ labels.resourceType[t] }}s</option>
+        }
+      </select>
+    </label>
+    <label>
+      <span class="sr-only">Durée affichée</span>
+      <select (change)="setLength(+$any($event.target).value)">
+        <option value="7" [selected]="length() === 7">7 jours</option>
+        <option value="14" [selected]="length() === 14">14 jours</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+@if (error(); as message) {
+  <p class="error-text" role="alert">{{ message }}</p>
+}
+
+<div class="cal-scroll" [class.loading]="loading()">
+  <!-- largeur minimale par jour : au-delà, le tableau défile et la colonne des ressources reste figée -->
+  <table class="cal" [style.min-width.px]="170 + dates().length * 76">
+    <caption class="sr-only">Tournées par ressource et par jour</caption>
+    <thead>
+      <tr>
+        <th scope="col" class="res-col">Ressource</th>
+        @for (d of dates(); track d) {
+          <th scope="col" [class.today]="d === today">
+            <button type="button" class="day" (click)="dayClick.emit(d)" [attr.aria-label]="'Jour du ' + (d | date: 'dd/MM/yyyy')">
+              <span>{{ d | date: 'EEE' }}</span>
+              <strong>{{ d | date: 'dd/MM' }}</strong>
+            </button>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (r of rows(); track r.code) {
+        <tr [attr.data-status]="r.status">
+          <th scope="row" class="res-col">
+            {{ r.name }}
+            <small>{{ labels.resourceType[r.type] }} · {{ r.code }}
+              @if (r.status !== 'AVAILABLE') { · {{ labels.resourceStatus[r.status] }} }</small>
+          </th>
+          @for (d of dates(); track d) {
+            <td [class.today]="d === today">
+              @for (b of bookingsOf(r.code, d); track b.tourCode) {
+                <button type="button" class="chip" [attr.data-status]="b.tourStatus" (click)="tourClick.emit(b.tourCode)"
+                        [title]="b.tourCode + ' · ' + labels.tourStatus[b.tourStatus] + ' · ' + b.stopCount + ' arrêt(s)'">
+                  {{ b.tourCode }}
+                </button>
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr><td class="empty" [attr.colspan]="dates().length + 1">Aucune ressource.</td></tr>
+      }
+    </tbody>
+    @if (typeFilter() === '' || typeFilter() === 'TRAILER') {
+      <tfoot>
+        <tr>
+          <th scope="row" class="res-col">Bennes libres</th>
+          @for (n of freeTrailers(); track $index) {
+            <td [class.none]="n === 0">{{ n }}</td>
+          }
+        </tr>
+      </tfoot>
+    }
+  </table>
+</div>
+
+<p class="legend">
+  <span class="chip" data-status="PLANNED">Planifiée</span>
+  <span class="chip" data-status="IN_PROGRESS">En cours</span>
+  <span class="chip" data-status="COMPLETED">Terminée</span>
+  <span class="hatch">Ressource en maintenance ou indisponible</span>
+</p>
