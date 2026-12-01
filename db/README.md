@@ -82,3 +82,7 @@ Pour choisir un autre volume, par exemple 100 documents par collection :
 ```powershell
 mongosh "mongodb://localhost:27017/oliveconnect" --eval "var OC_GENERATOR_COUNT = 100" --file db/seed/generate-large-dataset.js
 ```
+
+## T62 : mesures explain() du lot 2
+
+`db/perf/explain-lot2.js` génère 100 000 demandes de récolte et environ 8 500 tournées dans une base dédiée (`oliveconnect_perf`, jamais `oliveconnect`), puis compare avec `explain("executionStats")` chaque requête du lot 2 avec son index et sans index. Mode d'emploi, résultats et analyse : [`docs/performance/explain-lot2.md`](../docs/performance/explain-lot2.md).
