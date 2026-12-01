@@ -14,7 +14,7 @@ const STORAGE_KEY = 'oliveconnect.session';
 
 /**
  * Session JWT (connexion du lot 1, T21) : POST /api/auth/login renvoie le jeton, gardé dans
- * sessionStorage (effacé à la fermeture du navigateur) et ajouté aux requêtes par authInterceptor.
+ * localStorage (partagé entre les onglets) et ajouté aux requêtes par authInterceptor.
  * Base commune de la coquille (T40) et de l'écran de connexion (T43).
  */
 @Injectable({ providedIn: 'root' })
@@ -22,6 +22,16 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly session = signal<Session | null>(AuthService.restore());
+
+  constructor() {
+    // Une déconnexion ou une expiration dans un onglet invalide aussi les autres onglets.
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', event => {
+        if (event.key !== STORAGE_KEY) return;
+        this.session.set(event.newValue ? AuthService.parseSession(event.newValue) : null);
+      });
+    }
+  }
 
   readonly user = computed(() => this.session()?.user ?? null);
   readonly isLoggedIn = computed(() => this.session() !== null);
@@ -38,11 +48,19 @@ export class AuthService {
   login(email: string, password: string): Observable<LoginResponse> {
     return this.http.post<LoginResponse>('/api/auth/login', { email: email.trim(), password }).pipe(
       tap(r => {
-        const s: Session = { token: r.token, expiresAt: Date.now() + r.expiresInMs, user: r.user };
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-        this.session.set(s);
+        this.completeLogin(r);
       }),
     );
+  }
+
+  completeLogin(response: LoginResponse): void {
+    const session: Session = {
+      token: response.token,
+      expiresAt: Date.now() + response.expiresInMs,
+      user: response.user,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    this.session.set(session);
   }
 
   /** Déconnexion, puis retour à l'écran de connexion (avec la page à rouvrir si fournie). */
@@ -58,26 +76,34 @@ export class AuthService {
 
   /** Page d'accueil selon le rôle, après connexion. */
   homeUrl(): string {
-    switch (this.user()?.role) {
-      case 'FARMER': return '/carte';
-      case 'COLLECTION_MANAGER': return '/collectes/demandes';
-      case 'TEAM_LEADER': return '/collectes/chef-equipe';
-      case 'LOGISTICS_MANAGER': return '/collectes/ressources';
-      default: return '/collectes/demandes';
-    }
+    return '/accueil';
   }
 
   private clear(): void {
-    sessionStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY);
     this.session.set(null);
   }
 
   private static restore(): Session | null {
     try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw) as Session;
-      return s.expiresAt > Date.now() ? s : null;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return AuthService.parseSession(raw);
+      // Migre une session antérieure au changement de stockage de cet onglet.
+      const previous = sessionStorage.getItem(STORAGE_KEY);
+      if (!previous) return null;
+      const migrated = AuthService.parseSession(previous);
+      if (migrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      sessionStorage.removeItem(STORAGE_KEY);
+      return migrated;
+    } catch {
+      return null;
+    }
+  }
+
+  private static parseSession(raw: string): Session | null {
+    try {
+      const session = JSON.parse(raw) as Session;
+      return session.token && session.user && session.expiresAt > Date.now() ? session : null;
     } catch {
       return null;
     }

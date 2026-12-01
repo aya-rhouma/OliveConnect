@@ -6,6 +6,7 @@
 }
 .brand { flex: none; color: var(--oc-olive); font-size: 1.15rem; font-weight: 700; }
 nav { display: flex; flex: 1 1 520px; flex-wrap: wrap; align-content: center; min-width: 0; gap: 4px; }
+.field-nav { flex-wrap: nowrap; flex-basis: auto; }
 .nav-line-break { flex: 0 0 100%; height: 0; }
 nav a {
   display: flex; align-items: center; min-height: 44px; padding: 0 10px;
@@ -17,16 +18,33 @@ nav a.active { color: var(--oc-olive); border-bottom-color: var(--oc-olive); fon
 .who { display: grid; text-align: right; line-height: 1.25; }
 .who strong { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .who small { color: var(--oc-muted); }
+.help-link { display: inline-flex; align-items: center; gap: 6px; color: var(--oc-olive); font-size: .88rem; font-weight: 600; white-space: nowrap; }
+.help-link span { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--oc-border); border-radius: 50%; }
 .menu-toggle {
   display: none; margin-left: auto; padding: 8px 12px;
   border: 1px solid var(--oc-border); border-radius: 8px; background: var(--oc-surface); color: var(--oc-olive);
 }
 .content { max-width: 1180px; margin: 0 auto; padding: 28px 20px 48px; }
+.tour-backdrop { position: fixed; z-index: 1000; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(23 34 25 / 54%); }
+.tour-dialog { width: min(100%, 490px); padding: 27px 30px 25px; border: 1px solid var(--oc-line); border-radius: 18px; background: var(--oc-surface); box-shadow: 0 24px 80px rgb(0 0 0 / 22%); }
+.tour-topline, .tour-actions { display: flex; align-items: center; justify-content: space-between; }
+.tour-topline > span, .tour-count { color: var(--oc-olive); font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
+.tour-close { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--oc-bg); color: var(--oc-muted); font-size: 1.35rem; }
+.tour-progress { display: flex; gap: 6px; margin-top: 20px; }
+.tour-progress span { width: 25px; height: 3px; border-radius: 3px; background: var(--oc-line); }
+.tour-progress span.current { background: var(--oc-olive); }
+.tour-count { margin: 22px 0 7px; color: var(--oc-muted); font-size: .65rem; }
+.tour-dialog h2 { margin: 0; color: var(--oc-text); font-family: Georgia, 'Times New Roman', serif; font-size: 1.75rem; font-weight: 500; }
+.tour-copy { min-height: 64px; margin: 12px 0 24px; color: var(--oc-muted); line-height: 1.6; }
+.tour-later, .tour-next { min-height: 42px; padding: 0 14px; border-radius: 8px; font-weight: 600; }
+.tour-later { border: 1px solid var(--oc-line); background: transparent; color: var(--oc-muted); }
+.tour-next { border: 0; background: var(--oc-olive); color: #fff; }
+.tour-next span { margin-left: 8px; }
 
 @media (max-width: 800px) {
   .topbar { gap: 8px 16px; }
   .menu-toggle { display: block; }
-  .account { order: 2; margin-left: 0; width: 100%; justify-content: space-between; }
+  .account { order: 2; margin-left: 0; width: 100%; justify-content: space-between; gap: 9px; }
   nav { display: none; order: 3; width: 100%; flex-direction: column; }
   nav.open { display: flex; }
   nav a { min-height: 42px; border-bottom: 0; border-left: 3px solid transparent; }

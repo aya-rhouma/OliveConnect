@@ -10,6 +10,14 @@ export const authGuard: CanActivateFn = (_route, state) => {
   return inject(Router).createUrlTree(['/connexion'], { queryParams: { retour: state.url } });
 };
 
+/** Évite d'afficher le formulaire de connexion dans un onglet déjà authentifié. */
+export const guestGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  return auth.isLoggedIn() && auth.token
+    ? inject(Router).parseUrl(auth.homeUrl())
+    : true;
+};
+
 /**
  * Page réservée à certains rôles (le backend vérifie aussi les droits : ce garde évite seulement
  * d'afficher un écran qui ne renverrait que des 403). Usage : canActivate: [authGuard, roleGuard('FARMER')].

@@ -1,14 +1,26 @@
 import { Routes } from '@angular/router';
-import { authGuard, roleGuard } from './core/auth/auth.guards';
+import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
 
 const comingSoon = () => import('./features/placeholder/coming-soon.page').then(m => m.ComingSoonPage);
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'connexion' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'OliveConnect — La filière oléicole, simplement',
+    loadComponent: () => import('./features/landing/landing.page').then(m => m.LandingPage),
+  },
   {
     path: 'connexion',
     title: 'Connexion — OliveConnect',
+    canActivate: [guestGuard],
     loadComponent: () => import('./features/authentication/login.page').then(m => m.LoginPage),
+  },
+  {
+    path: 'inscription',
+    title: 'Créer un compte — OliveConnect',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/authentication/registration.page').then(m => m.RegistrationPage),
   },
 
   // Intranet : tout ce qui est sous la coquille exige une connexion (T40).
@@ -17,6 +29,16 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./core/layout/shell.layout').then(m => m.ShellLayout),
     children: [
+      {
+        path: 'accueil',
+        title: 'Accueil — OliveConnect',
+        loadComponent: () => import('./features/home/home.page').then(m => m.HomePage),
+      },
+      {
+        path: 'aide',
+        title: 'Aide — OliveConnect',
+        loadComponent: () => import('./features/help/help.page').then(m => m.HelpPage),
+      },
       {
         path: 'tableau-de-bord',
         title: 'Tableau de bord — OliveConnect',
@@ -87,7 +109,7 @@ export const routes: Routes = [
       {
         path: 'vergers',
         title: 'Vergers — OliveConnect',
-        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER')],
+        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER', 'TEAM_LEADER')],
         loadComponent: () => import('./features/orchards/orchards.page').then(m => m.OrchardsPage),
       },
       {

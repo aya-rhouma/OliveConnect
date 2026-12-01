@@ -1,0 +1,30 @@
+<main class="help-page">
+  <header class="help-header">
+    <div><p class="eyebrow">CENTRE D’AIDE · {{ roleLabel() }}</p><h1>Comment pouvons-nous vous aider ?</h1><p class="lede">Des repères simples pour utiliser OliveConnect au quotidien.</p></div>
+    <a class="back-link" routerLink="/accueil">← Retour à l’accueil</a>
+  </header>
+
+  <section class="context-card" aria-labelledby="context-title">
+    <div class="context-badge" aria-hidden="true">?</div>
+    <div class="context-copy">
+      <p class="eyebrow">AIDE POUR LA PAGE EN COURS</p>
+      <h2 id="context-title">{{ currentTopic().title }}</h2>
+      <p>{{ currentTopic().summary }}</p>
+      <ol>@for (step of currentTopic().steps; track step) { <li>{{ step }}</li> }</ol>
+      <a class="context-action" [routerLink]="currentTopic().route">Ouvrir cet espace <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="topics-section" aria-labelledby="topics-title">
+    <div class="section-title"><div><p class="eyebrow">GUIDES PAR ESPACE</p><h2 id="topics-title">Choisir un sujet</h2></div><span>{{ topics.length }} guides</span></div>
+    <div class="topic-grid">
+      @for (topic of topics; track topic.title) {
+        <a class="topic-card" [routerLink]="['/aide']" [queryParams]="{ page: topic.route }">
+          <span class="topic-arrow" aria-hidden="true">↗</span><h3>{{ topic.title }}</h3><p>{{ topic.summary }}</p><span class="read-link">Consulter le guide →</span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <aside class="support-note"><span aria-hidden="true">✳</span><p>Astuce : le lien <strong>Aide</strong> en haut de chaque page ouvre directement les conseils associés à l’espace consulté.</p></aside>
+</main>
