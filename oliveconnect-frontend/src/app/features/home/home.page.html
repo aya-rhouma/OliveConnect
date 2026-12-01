@@ -1,0 +1,36 @@
+<main class="home">
+  <section class="welcome" aria-labelledby="welcome-title">
+    <div class="welcome-copy">
+      <p class="eyebrow">ESPACE OLIVECONNECT · {{ roleLabel() }}</p>
+      <h1 id="welcome-title">Bienvenue{{ auth.user()?.fullName ? ', ' + auth.user()?.fullName : '' }}</h1>
+      <p class="intro">Retrouvez ici les outils essentiels pour suivre la récolte et la filière oléicole.</p>
+    </div>
+    <div class="olive-mark" aria-hidden="true">OC</div>
+  </section>
+
+  <section class="workspace" aria-labelledby="workspace-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">VOTRE ESPACE</p>
+        <h2 id="workspace-title">Accès rapides</h2>
+      </div>
+      <span class="count">{{ actions().length }} outils</span>
+    </div>
+
+    <div class="action-grid">
+      @for (action of actions(); track action.path) {
+        <a class="action-card" [routerLink]="action.path">
+          <span class="card-arrow" aria-hidden="true">↗</span>
+          <h3>{{ action.title }}</h3>
+          <p>{{ action.description }}</p>
+          <span class="card-link">Ouvrir <span aria-hidden="true">→</span></span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <footer class="home-footer">
+    <span class="footer-dot" aria-hidden="true"></span>
+    <p>Votre espace de suivi de la récolte, du verger au moulin.</p>
+  </footer>
+</main>

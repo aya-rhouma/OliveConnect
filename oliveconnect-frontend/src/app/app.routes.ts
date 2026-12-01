@@ -4,7 +4,12 @@ import { authGuard, guestGuard, roleGuard } from './core/auth/auth.guards';
 const comingSoon = () => import('./features/placeholder/coming-soon.page').then(m => m.ComingSoonPage);
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'connexion' },
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'OliveConnect — La filière oléicole, simplement',
+    loadComponent: () => import('./features/landing/landing.page').then(m => m.LandingPage),
+  },
   {
     path: 'connexion',
     title: 'Connexion — OliveConnect',
@@ -18,6 +23,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./core/layout/shell.layout').then(m => m.ShellLayout),
     children: [
+      {
+        path: 'accueil',
+        title: 'Accueil — OliveConnect',
+        loadComponent: () => import('./features/home/home.page').then(m => m.HomePage),
+      },
       {
         path: 'tableau-de-bord',
         title: 'Tableau de bord — OliveConnect',

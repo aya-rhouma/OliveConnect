@@ -68,13 +68,7 @@ export class AuthService {
 
   /** Page d'accueil selon le rôle, après connexion. */
   homeUrl(): string {
-    switch (this.user()?.role) {
-      case 'FARMER': return '/carte';
-      case 'COLLECTION_MANAGER': return '/collectes/demandes';
-      case 'TEAM_LEADER': return '/collectes/chef-equipe';
-      case 'LOGISTICS_MANAGER': return '/collectes/ressources';
-      default: return '/collectes/demandes';
-    }
+    return '/accueil';
   }
 
   private clear(): void {
