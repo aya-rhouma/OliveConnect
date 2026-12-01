@@ -227,3 +227,7 @@ database.alerts.createIndex({ orchardId: 1 }, { name: "ix_alerts_orchardId" });
 
 print("");
 print("Initialisation du lot 1 terminée (5 collections, index créés).");
+
+// Index pour le tri des alertes par date (T61)
+db.alerts.createIndex({ createdAt: -1 }, { name: "ix_alerts_createdAt" });
+db.alerts.createIndex({ status: 1, createdAt: -1 }, { name: "ix_alerts_status_createdAt" });
