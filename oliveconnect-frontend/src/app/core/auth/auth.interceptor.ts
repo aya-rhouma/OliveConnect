@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 
 /**
@@ -15,7 +16,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const isLogin = req.url === '/api/auth/login';
   const token = isApi && !isLogin ? auth.token : null;
 
-  const request = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+  let request = isApi && environment.apiBaseUrl
+    ? req.clone({ url: `${environment.apiBaseUrl}${req.url}` })
+    : req;
+  if (token) request = request.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
   return next(request).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse && error.status === 401 && isApi && !isLogin) {
