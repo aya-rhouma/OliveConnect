@@ -13,7 +13,10 @@ export function apiErrorMessage(error: unknown): string {
   if (body && typeof body.message === 'string' && body.message) return body.message;
   switch (error.status) {
     case 400: return 'Données invalides : vérifiez le formulaire.';
-    case 401: return 'Session expirée : reconnectez-vous.';
+    case 401:
+      return error.url?.endsWith('/api/auth/login')
+        ? 'Identifiants invalides : vérifiez votre adresse e-mail et votre mot de passe.'
+        : 'Session expirée : reconnectez-vous.';
     case 403: return "Vous n'avez pas les droits pour cette action.";
     case 404: return 'Élément introuvable.';
     case 409: return "L'élément a changé entre-temps : rechargez la page.";
