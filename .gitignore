@@ -49,3 +49,8 @@ oliveconnect-frontend/yarn-error.log
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Local MongoDB exports (may contain private application data)
+/*.bson
+/*.metadata.json
+/prelude.json
