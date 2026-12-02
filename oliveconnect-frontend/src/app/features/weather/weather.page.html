@@ -1,0 +1,77 @@
+<section class="weather-page">
+  <header class="heading">
+    <div><span class="eyebrow">SUIVI CLIMATIQUE</span>
+      <h1>{{ isAdmin() ? 'Imports météo' : 'Météo des vergers' }}</h1>
+      <p>{{ isAdmin() ? 'État des derniers imports Open-Meteo.' : isFarmer() ? 'Conditions et prévisions pour vos vergers.' : 'Conditions météo utiles à la préparation des collectes.' }}</p>
+    </div>
+    @if (isAdmin()) { <div class="admin-actions"><button class="refresh" type="button" (click)="loadImports()">Actualiser</button><button class="run-import" type="button" [disabled]="importing()" (click)="importNow()">{{ importing() ? 'Import en cours…' : 'Importer maintenant' }}</button></div> }
+  </header>
+
+  @if (error(); as message) { <p class="error" role="alert">{{ message }}</p> }
+  @if (apiUnavailable()) {
+    <aside class="notice" role="status"><strong>Observations indisponibles</strong>
+      <p>Le service de lecture météo n’est pas encore exposé par le serveur. Les imports restent consultables par l’administrateur.</p>
+    </aside>
+  }
+
+  @if (isAdmin()) {
+    <section class="stats" aria-label="Résumé des imports">
+      <article><span>Dernier import</span><strong>{{ imports().length ? (imports()[0].startedAt | date:'d MMM, HH:mm') : '—' }}</strong></article>
+      <article><span>Observations traitées</span><strong>{{ imports().length ? imports()[0].readCount : 0 }}</strong></article>
+      <article><span>Rejets</span><strong>{{ imports().length ? imports()[0].rejectedCount : 0 }}</strong></article>
+    </section>
+    <section class="card">
+      <h2>Historique Open-Meteo</h2>
+      @if (loading()) { <p class="muted">Chargement des imports…</p> }
+      @else if (!imports().length) { <p class="muted">Aucun import météo enregistré.</p> }
+      @else { <div class="table-wrap"><table><thead><tr><th>Début</th><th>État</th><th>Lues</th><th>Ajoutées</th><th>Actualisées</th><th>Rejetées</th><th></th></tr></thead><tbody>
+        @for (job of imports(); track job.id) { <tr><td>{{ job.startedAt | date:'d MMM y, HH:mm' }}</td><td><span class="badge" [class]="'badge '+job.status.toLowerCase()">{{ statusLabel(job.status) }}</span></td><td>{{ job.readCount }}</td><td>{{ job.insertedCount }}</td><td>{{ job.updatedCount }}</td><td>{{ job.rejectedCount }}</td><td><button class="link" type="button" (click)="toggle(job.id)">{{ selected() === job.id ? 'Masquer' : 'Détails' }}</button></td></tr>
+          @if (selected() === job.id) { <tr><td colspan="7"><div class="job-detail"><p>Terminé : {{ job.finishedAt ? (job.finishedAt | date:'d MMM y, HH:mm') : 'en cours' }} · Déclenché par : {{ job.triggeredBy || 'planification automatique' }}</p>@if (job.errors?.length) { <ul>@for (entry of job.errors; track $index) { <li>{{ entry }}</li> }</ul> } @else { <p>Aucune erreur signalée.</p> }</div></td></tr> }
+        }
+      </tbody></table></div> }
+    </section>
+  } @else {
+    @if (loading()) { <p class="muted">Chargement de vos vergers…</p> }
+    @else if (!orchards().length) { <section class="card"><p>Aucun verger avec une position enregistrée.</p></section> }
+    @if (orchards().length) {
+      <label class="orchard-picker">Choisir un verger
+        <select [value]="selectedOrchard()?.code ?? ''" (change)="selectOrchard($any($event.target).value)">
+          @for (orchard of orchards(); track orchard.code) {
+            <option [value]="orchard.code">{{ orchard.name }} · {{ orchard.delegation }} ({{ orchard.code }})</option>
+          }
+        </select>
+      </label>
+    }
+    @if (selectedOrchard(); as orchard) {
+      <div class="orchard-list">
+        <article class="card orchard-card">
+          <header><div><span class="eyebrow">{{ orchard.delegation }}</span><h2>{{ orchard.name }}</h2><small>{{ orchard.code }}</small></div><span class="source">Open-Meteo · actualisé chaque jour</span></header>
+          @if (today(orchard); as current) {
+            <section class="today-panel" aria-label="Météo détaillée du jour">
+              <div class="today-title"><div><span class="eyebrow">AUJOURD’HUI · {{ current.date | date:'EEEE d MMMM':'':'fr-FR' }}</span><h3>{{ weatherLabel(current.weatherCode) }}</h3></div><strong class="temperature">{{ current.currentTemperatureC === null ? '—' : (current.currentTemperatureC | number:'1.0-0')+'°' }}</strong></div>
+              <div class="conditions">
+                <div><strong>{{ current.apparentTemperatureC === null ? '—' : (current.apparentTemperatureC | number:'1.0-0')+'°' }}</strong><span>Ressenti</span></div>
+                <div><strong>{{ current.temperatureMinC === null ? '—' : (current.temperatureMinC | number:'1.0-0')+'°' }} / {{ current.temperatureMaxC === null ? '—' : (current.temperatureMaxC | number:'1.0-0')+'°' }}</strong><span>Min. / max.</span></div>
+                <div><strong>{{ current.humidityPct === null ? '—' : (current.humidityPct | number:'1.0-0')+' %' }}</strong><span>Humidité</span></div>
+                <div><strong>{{ current.currentPrecipitationMm === null ? '—' : (current.currentPrecipitationMm | number:'1.0-1')+' mm' }}</strong><span>Précipitations actuelles</span></div>
+                <div><strong>{{ current.precipitationProbabilityPct === null ? '—' : (current.precipitationProbabilityPct | number:'1.0-0')+' %' }}</strong><span>Risque de pluie</span></div>
+                <div><strong>{{ current.cloudCoverPct === null ? '—' : (current.cloudCoverPct | number:'1.0-0')+' %' }}</strong><span>Nébulosité</span></div>
+                <div><strong>{{ current.currentWindSpeedKmh === null ? '—' : (current.currentWindSpeedKmh | number:'1.0-0')+' km/h' }}</strong><span>Vent actuel</span></div>
+                <div><strong>{{ current.currentWindGustsKmh === null ? '—' : (current.currentWindGustsKmh | number:'1.0-0')+' km/h' }}</strong><span>Rafales</span></div>
+                <div><strong>{{ current.pressureMslHpa === null ? '—' : (current.pressureMslHpa | number:'1.0-0')+' hPa' }}</strong><span>Pression</span></div>
+                <div><strong>{{ current.uvIndexMax === null ? '—' : (current.uvIndexMax | number:'1.0-1') }}</strong><span>Indice UV max.</span></div>
+                <div><strong>{{ current.sunrise ? (current.sunrise | date:'HH:mm':'':'fr-FR') : '—' }} / {{ current.sunset ? (current.sunset | date:'HH:mm':'':'fr-FR') : '—' }}</strong><span>Lever / coucher du soleil</span></div>
+              </div>
+            </section>
+            <h3 class="week-title">Prévisions des 7 jours</h3>
+            <div class="week-list">@for (day of forecastFor(orchard); track day.date) {
+              <div class="day-row"><strong>{{ day.date | date:'EEE d MMM':'':'fr-FR' }}</strong><span>{{ weatherLabel(day.weatherCode) }}</span><span>{{ day.temperatureMinC === null ? '—' : (day.temperatureMinC | number:'1.0-0')+'°' }} / {{ day.temperatureMaxC === null ? '—' : (day.temperatureMaxC | number:'1.0-0')+'°' }}</span><span>Pluie {{ day.precipitationProbabilityPct === null ? '—' : (day.precipitationProbabilityPct | number:'1.0-0')+' %' }}</span><span>{{ day.precipitationMm === null ? '—' : (day.precipitationMm | number:'1.0-1')+' mm' }}</span><span>Vent {{ day.windSpeedMaxKmh === null ? '—' : (day.windSpeedMaxKmh | number:'1.0-0')+' km/h' }}</span>
+              </div>
+            }</div>
+            <footer>Conditions courantes relevées au dernier chargement. Prévisions Open-Meteo actualisées automatiquement chaque jour ; elles restent indicatives.</footer>
+          } @else { <p class="muted">Aucune prévision disponible pour cet emplacement. Vérifiez que l’import quotidien a réussi.</p> }
+        </article>
+      </div>
+    }
+  }
+</section>

@@ -14,6 +14,7 @@ export interface NavItem {
  */
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard', path: '/tableau-de-bord', roles: ['ADMIN', 'COLLECTION_MANAGER', 'LOGISTICS_MANAGER'] },
+  { label: 'Météo', path: '/meteo', roles: ['ADMIN', 'FARMER', 'COLLECTION_MANAGER'] },
   // Lot 2 : collectes et ressources (chemins déjà utilisés par AuthService.homeUrl)
   { label: 'Mon espace', path: '/collectes/mes-demandes', roles: ['FARMER'] },
   { label: 'Demandes', path: '/collectes/demandes', roles: ['ADMIN', 'COLLECTION_MANAGER'] },

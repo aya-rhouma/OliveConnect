@@ -40,6 +40,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/help/help.page').then(m => m.HelpPage),
       },
       {
+        path: 'meteo',
+        title: 'Météo — OliveConnect',
+        canActivate: [roleGuard('ADMIN', 'FARMER', 'COLLECTION_MANAGER')],
+        loadComponent: () => import('./features/weather/weather.page').then(m => m.WeatherPage),
+      },
+      {
         path: 'tableau-de-bord',
         title: 'Tableau de bord — OliveConnect',
         canActivate: [roleGuard('ADMIN', 'COLLECTION_MANAGER', 'LOGISTICS_MANAGER')],
